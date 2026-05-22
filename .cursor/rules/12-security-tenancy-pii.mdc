@@ -1,0 +1,33 @@
+---
+description: Multi-tenant, scopes JWT, mascaramento de PII, vault ref, LGPD — área de risco máximo
+globs: apps/**/*,libs/auth/**/*,libs/pii/**/*
+alwaysApply: false
+---
+
+# Segurança, Tenancy e PII
+
+## Multi-tenant
+
+- Cada banker acessa **somente** seus próprios dados e dados de seus clientes.
+- Enforce tenant isolation em todo read e write — testes de regressão de isolamento são ACs obrigatórios.
+
+## Auth e scopes
+
+- OAuth2/OIDC para usuários humanos; mTLS ou equivalente aprovado para B2B/parceiros.
+- Scopes de menor privilégio: `banker:read`, `simulation:write`, `proposal:create`, `contract:sign`.
+- JWT validado no API Gateway via `libs/auth`.
+
+## PII e LGPD
+
+- Mascarar dados sensíveis em logs, traces, eventos Kafka, DLQs e saída de comandos.
+- `libs/pii` expõe `maskCpf`, `maskEmail` — usar nesses contextos.
+- LGPD, captura de consentimento e auditabilidade são **requisitos de produto**, não detalhes opcionais.
+- Dados de Open Finance somente com consentimento explícito via Open Finance Consent Service.
+
+## Credenciais de parceiros
+
+- **Nunca** persistir credenciais brutas em banco; usar `credentialVaultRef` (env key em dev, Secrets Manager em produção) — ADR-0022.
+
+## Parar
+
+Mudanças em auth, PII, consentimento, billing ou APIs públicas requerem aprovação explícita.

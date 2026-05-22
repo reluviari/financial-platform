@@ -1,0 +1,33 @@
+---
+description: Índice do projeto — fontes de verdade, RF01-RF14, comandos, fluxo padrão
+alwaysApply: true
+---
+
+# Financial Platform — Índice
+
+## Fontes de verdade
+
+- **Produto/RF01-RF14:** `docs/inicial/04-requisitos-funcionais.md`, `docs/inicial/01-prd.md`
+- **Contexto consolidado:** `docs/claude/PROJECT_CONTEXT.md`
+- **Arquitetura:** `docs/claude/ARCHITECTURE.md`, `docs/inicial/06-diagrama-textual.md`
+- **ADRs + decisões abertas:** `docs/claude/DECISIONS.md`, `docs/claude/PENDING_DECISIONS.md`
+- **Roadmap:** `docs/claude/ROADMAP.md`
+- **Specs durable:** `docs/claude/specs/TD-####-*.md`
+- **Instrução completa do agente:** `CLAUDE.md`
+
+## Verificar antes de afirmar
+
+Sempre inspecione o código antes de afirmar completude ou comportamento em runtime. O repositório é scaffolding em evolução.
+
+## Fluxo padrão
+
+1. Inspecionar arquivos relevantes.
+2. Identificar fatos, suposições, riscos, incógnitas.
+3. Spec (`docs/claude/specs/`) para trabalho não-trivial.
+4. Parar para aprovação antes de mudanças amplas, destrutivas ou de contrato público.
+5. Implementar incrementalmente com aprovação quando necessário.
+6. Validar; reportar resumo, arquivos, riscos, próximo passo.
+
+## Traceabilidade
+
+Preserve rastreabilidade para RF IDs em specs, código, testes e revisões onde prático.

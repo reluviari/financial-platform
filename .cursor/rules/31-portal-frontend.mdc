@@ -1,0 +1,32 @@
+---
+description: Portal do banker — Vite/React, VITE_API_BASE_URL, auth JWT, fluxo simulação→oferta→proposta
+globs: apps/banker-portal/**/*
+alwaysApply: false
+---
+
+# Portal do Banker (Frontend)
+
+## Stack
+
+- React 19 + Vite, TypeScript.
+- Porta padrão: 5173 (Vite dev) / 80 (Nginx Docker).
+- `VITE_API_BASE_URL` deve apontar para o API Gateway (`http://localhost:3000` em dev).
+
+## Auth
+
+- Login via `POST /api/v1/auth/login` → `accessToken` (JWT).
+- Enviar `Authorization: Bearer <token>` em todas as chamadas protegidas.
+- Token contém `bankerId` e `tenant`; usar para preencher formulários.
+
+## Fluxo walking skeleton
+
+1. Login → obter `bankerId`
+2. Simulação → `POST /api/v1/simulations` → aguardar ~3s → `GET /api/v1/rankings/:id`
+3. Escolher oferta → `POST /api/v1/proposals` → upload docs → `POST .../submit`
+
+## Regras
+
+- Não hardcode `bankerId`/`customerId` fixos; usar IDs do login/seed.
+- Não expor o JWT em logs ou UI.
+- Erros de serviço indisponível: mostrar mensagem clara ao usuário.
+- Seed: `npm run seed:portal` para obter IDs de teste.

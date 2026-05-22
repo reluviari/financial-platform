@@ -1,0 +1,36 @@
+---
+description: Comportamentos proibidos e condições de parada — nunca inventar, nunca push sem pedido
+alwaysApply: true
+---
+
+# Forbidden Behaviors & Stop Conditions
+
+## Proibido
+
+- Inventar comandos, URLs, endpoints, credenciais, infraestrutura, alvos de deploy ou fatos de produto.
+- Adicionar dependências sem justificativa e aprovação.
+- Implementar features durante trabalho só de spec.
+- Refatorar arquivos não relacionados.
+- Mudar lógica de negócio, auth, autorização, schemas, config de deploy ou APIs públicas sem aprovação.
+- Colapsar o split Kafka/RabbitMQ sem revisitar a rationale nos docs.
+- Compartilhar bancos de dados entre serviços em designs futuros.
+- Logar ou expor PII sensível.
+- Fazer commit ou push sem pedido explícito do usuário.
+
+## Parar e perguntar antes de
+
+- Deletar arquivos ou sobrescrever trabalho do usuário.
+- Executar comandos destrutivos, de publicação, deploy, migração, produção ou serviços externos.
+- Mudar arquitetura amplamente.
+- Adicionar dependências principais.
+- Mudar auth, billing, schemas, contratos de API pública ou config de deploy.
+- Prosseguir quando requisitos ou validação são pouco claros para trabalho de risco.
+- Desviar de escopo aprovado de spec, não-objetivos ou ACs.
+
+## Formato de entrega esperado
+
+- Resumo
+- Arquivos alterados
+- Testes/checks executados
+- Riscos ou informações faltando
+- Próximo passo recomendado

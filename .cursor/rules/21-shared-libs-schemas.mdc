@@ -1,0 +1,32 @@
+---
+description: Envelopes Zod em event-schemas/command-schemas, tópicos Kafka, filas RabbitMQ, versionamento
+globs: libs/event-schemas/**/*,libs/command-schemas/**/*,libs/messaging/**/*
+alwaysApply: false
+---
+
+# Shared Libs — Schemas e Messaging
+
+## Event schemas (`@platform/event-schemas`)
+
+- Todos os eventos Kafka usam envelopes Zod versionados: `eventId`, `eventName`, `eventVersion: 'v1'`, `occurredAt`, `tenant`, `correlationId`, `payload`.
+- Tópicos em `KafkaTopics` (ex.: `platform.credit-simulation.v1`).
+- Eventos: `CreditSimulationCreated`, `OfferReceived`, `ProposalCreated/Submitted/StatusChanged`, `BankerCreated/StatusChanged`, `InstitutionRegistered`, `ProductActivated`, `CustomerCreated`, `ContractCreated`.
+- Novos eventos: adicionar em `libs/event-schemas`, adicionar tópico em `KafkaTopics`, versionar.
+
+## Command schemas (`@platform/command-schemas`)
+
+- Comandos RabbitMQ usam envelopes Zod: `commandId`, `commandName`, `commandVersion: 'v1'`, `issuedAt`, `tenant`, `correlationId`, `payload`.
+- Filas em `RabbitQueues`; DLXs em `RabbitDLX` (ex.: `platform.cmd.request-bank-offer`).
+- Filas por adaptador: `RequestBankOfferVehicleMockA/B`, `SubmitProposalVehicleMockA/B`.
+- `institutionQueueByVaultRef` e `submitProposalQueueByVaultRef` mapeiam `credentialVaultRef` → fila.
+
+## Messaging lib (`@platform/messaging`)
+
+- `RabbitMqClient`: `assertQueue`, `publish`, `consume`.
+- `KafkaTopicConsumer`: consumer de grupo por tópico.
+- `MessagingModule` (@Global): injeta `RABBITMQ_CLIENT`.
+
+## Regras
+
+- Não renomear tópicos/filas sem versionar e atualizar todos os consumers.
+- Não colapsar Kafka e RabbitMQ em uma abstração única.

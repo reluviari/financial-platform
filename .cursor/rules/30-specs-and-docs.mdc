@@ -1,0 +1,37 @@
+---
+description: Specs durable em docs/claude/specs, template obrigatório, status approved antes de implementar
+globs: docs/claude/**/*
+alwaysApply: false
+---
+
+# Specs e Documentação
+
+## Onde ficam as specs
+
+`docs/claude/specs/TD-####-<nome>.md` — contratos duráveis, não scaffolding.
+
+## Template obrigatório de spec
+
+```
+spec_id · title · type · status · created · phase · rf_refs · decision_refs · related_files
+---
+## Summary · Problem · Goals · Non-goals · Service responsibilities
+## State machine (se aplicável) · Requirements (tabela ID|Req|RF|Source)
+## Acceptance criteria (tabela ID|Criterion)
+## Constraints · Affected areas · Validation plan · Risks and mitigations · Open questions
+```
+
+## Campos status
+
+`draft` → `approved` → (implementado) → `validated`
+
+Nunca implementar de spec `draft` sem autorização explícita.
+
+## Docs gerados pelo kit
+
+Ficam em `docs/claude/` (ROADMAP, DECISIONS, PENDING_DECISIONS, PROJECT_CONTEXT, ARCHITECTURE).  
+**Nunca** mover para a raiz ou `docs/inicial/`.
+
+## docs/inicial/
+
+Documentação de produto do usuário — não modificar sem solicitação.

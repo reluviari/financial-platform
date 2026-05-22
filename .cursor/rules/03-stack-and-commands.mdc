@@ -1,0 +1,36 @@
+---
+description: Stack Nx/NestJS/React, comandos npm disponíveis, quando pedir aprovação para Docker/seed
+alwaysApply: true
+---
+
+# Stack e Comandos
+
+## Stack confirmada pelo repositório
+
+- Node.js ≥ 20, npm workspaces (`apps/*`, `libs/*`).
+- **Nx 22** monorepo, TypeScript.
+- **NestJS 11** backend; **React 19 + Vite** portal do banker.
+- Jest, Vitest, Testing Library, Playwright.
+- ESLint flat config + Prettier.
+- Docker Compose: PostgreSQL 16, Redis 7, DynamoDB Local, Kafka + Zookeeper, RabbitMQ, WireMock, MinIO, apps NestJS, portal.
+- GitHub Actions CI: format/lint/test/build nos projetos afetados.
+
+## Comandos disponíveis
+
+```bash
+npm run lint            # nx run-many -t lint
+npm run test            # nx run-many -t test
+npm run build           # nx run-many -t build
+npm run format          # nx format:write
+npm run format:check    # nx format:check
+npm run seed:portal     # scripts/seed-phase1.ts (alias seed:phase1)
+npm run compose:build   # rebuild imagens Docker (1ª vez ou após mudança de código)
+npm run compose:up      # sobe stack local (~1–3 min + Kafka)
+npm run dev:portal      # nx serve banker-portal
+```
+
+## Regras de uso
+
+- Prefira checks Nx afetados (`nx affected`) antes de rodar tudo.
+- **Nunca** rodar `compose:build`, `compose:up`, seeds, migrações ou deploy sem considerar side effects e obter aprovação.
+- Não inventar comandos ou scripts não evidenciados no repositório.

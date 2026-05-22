@@ -1,0 +1,39 @@
+---
+description: Serviços Docker Compose, portas, variáveis de ambiente, MinIO, Kafka/ZK, WireMock
+globs: docker-compose.yml,docker/**/*,scripts/compose*.sh,.env*
+alwaysApply: false
+---
+
+# Infraestrutura Docker Compose
+
+## Serviços de infra (COMPOSE_INFRA)
+
+`postgres` · `redis` · `zookeeper` · `kafka` · `rabbitmq` · `dynamodb-local` · `minio` · `wiremock-vehicle-a` · `wiremock-vehicle-b`
+
+## Apps (COMPOSE_APPS) — portas padrão
+
+| Serviço | Porta |
+|---------|-------|
+| api-gateway | 3000 |
+| identity-service | 3001 |
+| banker-service | 3002 |
+| product-catalog-service | 3003 |
+| customer-service | 3004 |
+| credit-simulation-service | 3005 |
+| offer-orchestrator-service | 3006 |
+| offer-ranking-service | 3007 |
+| institution-service | 3008 |
+| bank-adapter-vehicle-mock-a | 3010 |
+| bank-adapter-vehicle-mock-b | 3011 |
+| proposal-service | 3012 |
+| banker-portal | 5173 |
+| MinIO API | 9000 |
+| MinIO Console | 9001 |
+
+## Regras
+
+- `compose:build` antes da primeira subida ou após mudança de código.
+- `compose:up` no dia a dia (sem rebuild).
+- **Nunca** inventar serviços, volumes ou redes não evidenciados no `docker-compose.yml`.
+- Credenciais são env vars; vault refs em produção — nunca hardcode no compose.
+- Kafka: `KAFKA_BROKERS=kafka:9092` dentro da rede Docker; `localhost:29092` fora.

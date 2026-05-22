@@ -1,0 +1,27 @@
+---
+description: Database-per-service, PostgreSQL/Redis/DynamoDB/S3, nunca compartilhar tabelas entre serviços
+globs: apps/**/*,libs/persistence/**/*
+alwaysApply: false
+---
+
+# Data e Persistência
+
+## Database-per-service
+
+- Cada serviço é dono do próprio banco. Nunca compartilhar tabelas ou acessar diretamente o DB de outro serviço.
+- Comunicação cross-service sempre via API ou eventos, nunca por join de banco.
+
+## Guia de banco por tipo de dado
+
+| Banco | Quando usar |
+|-------|-------------|
+| **PostgreSQL** | Dados financeiros core com consistência forte: identity, contratos, comissões, billing, permissões. |
+| **Redis** | Estado temporário de orquestração, correlação request/response, timeout, agregação parcial de ofertas. |
+| **DynamoDB** | Dados flexíveis ou alto volume: perfis enriquecidos, arquivos de resposta de adapter, histórico de notificação, artifacts de auditoria. |
+| **Object Storage (MinIO/S3)** | Documentos binários (propostas, contratos) — nunca binário em PostgreSQL. |
+
+## TypeORM
+
+- SnakeNamingStrategy habilitada (`libs/persistence`).
+- Migrações explícitas; `synchronize: false` em produção.
+- `migrationsRun: true` apenas em dev/local.

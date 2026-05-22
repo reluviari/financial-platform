@@ -1,0 +1,31 @@
+---
+description: Convenções NestJS — correlation ID, healthz, pino, TypeORM, bounded context por serviço
+globs: apps/**/*.ts
+alwaysApply: false
+---
+
+# Serviços NestJS
+
+## Convenções obrigatórias
+
+- **Correlation ID** em todos os requests: middleware `correlationMiddleware` de `@platform/correlation`; propagar em HTTP, Kafka, RabbitMQ.
+- **Logger:** `nestjs-pino` + `platformLoggerModule`; logs JSON estruturado; nunca `console.log` em produção.
+- **Health endpoints:** `/healthz`, `/readyz`, `/metrics` (Prometheus) em todo serviço.
+- **Validation pipe global:** `ValidationPipe({ whitelist: true, transform: true })` no `AppModule`.
+- **Shutdown hooks:** `app.enableShutdownHooks()`.
+
+## TypeORM
+
+- Migrações explícitas (`migrationsRun: true` só em dev); `synchronize: false`.
+- `SnakeNamingStrategy` de `@platform/persistence`.
+- Cada serviço tem seu próprio `POSTGRES_DB_*` env.
+
+## Bounded context
+
+- Domínio lógico → um serviço. Não criar monolito ao redor do fluxo de originação inteiro.
+- Dependência: interface/infra → contratos de domínio/aplicação, nunca o inverso.
+- Shared libs (`@platform/*`) focadas em contratos e cross-cutting concerns, não em workflows de negócio ocultos.
+
+## Shared libs disponíveis
+
+`@platform/domain-types` · `@platform/event-schemas` · `@platform/command-schemas` · `@platform/auth` · `@platform/correlation` · `@platform/logging` · `@platform/persistence` · `@platform/outbox` · `@platform/pii` · `@platform/messaging`

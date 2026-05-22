@@ -1,0 +1,27 @@
+---
+description: Kafka (eventos de domínio) vs RabbitMQ (comandos operacionais), outbox, limites de serviço
+globs: apps/**/*,libs/**/*
+alwaysApply: false
+---
+
+# Arquitetura e Messaging
+
+## Split Kafka / RabbitMQ — não alterar sem revisitar rationale
+
+- **Kafka** = eventos de domínio (fatos que já ocorreram): `CreditSimulationCreated`, `ProposalCreated`, `ContractCreated`, `OfferReceived`. Suporta histórico de auditoria, fan-out para BI/CRM/compliance, workflows cross-service.
+- **RabbitMQ** = comandos operacionais com retry/DLQ: `RequestBankOffer` (por fila por instituição), `SubmitProposal`, CRM sync, dispatch de notificação.
+- **Transactional Outbox** obrigatório para serviços que persistem estado e publicam no Kafka (simulação, proposta, contrato).
+
+Não colapsar Kafka/RabbitMQ em abstração única sem revisitar explicitamente a rationale em `docs/claude/ARCHITECTURE.md`.
+
+## Limites de serviço
+
+- ~18 serviços especializados; manter fronteiras alinhadas a domínios de negócio.
+- Bank Adapters isolam protocolos, auth, payloads e SLAs por parceiro.
+- Serviços de suporte (CRM, BI, notificação) consomem eventos assincronamente — não acoplar ao caminho core.
+
+## Observabilidade
+
+- Correlation ID em todas as requisições HTTP, mensagens Kafka, comandos RabbitMQ e logs estruturados JSON.
+
+Detalhes: `docs/claude/ARCHITECTURE.md`, `docs/inicial/06-diagrama-textual.md`.

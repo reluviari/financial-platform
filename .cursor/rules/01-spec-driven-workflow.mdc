@@ -1,0 +1,25 @@
+---
+description: Fluxo spec-driven — specs em docs/claude/specs, aprovação antes de implementar
+alwaysApply: true
+---
+
+# Spec-Driven Workflow
+
+## Regras
+
+- Use a skill `spec` quando requisitos, ACs, restrições ou riscos precisam persistir.
+- Use `implement-spec` **somente** após spec aprovada (`status: approved`) ou autorização explícita.
+- Use `validate-spec` antes de encerrar trabalho baseado em spec.
+- Não implemente de spec ambígua, draft ou inconsistente sem autorização explícita.
+
+## Para trabalho não-trivial de produto, arquitetura, API, dados, segurança, billing ou integração
+
+1. Consulte docs fonte, ADRs, roadmap, código atual e specs existentes.
+2. Crie ou atualize spec em `docs/claude/specs/`.
+3. Preserve traceabilidade para RF IDs.
+4. Defina não-objetivos, riscos, validação e gates de aprovação.
+5. Pare para aprovação antes de implementar quando scope, risco ou contratos públicos exigirem.
+
+## Formato de spec obrigatório
+
+Status · Objetivo · Background · Escopo · Não-objetivos · Requisitos · ACs · Restrições · Áreas afetadas · Plano de validação · Riscos · Perguntas abertas
