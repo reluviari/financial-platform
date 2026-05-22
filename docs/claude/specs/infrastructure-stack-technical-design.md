@@ -23,9 +23,9 @@ related_files:
   - docs/claude/DECISIONS.md
   - docs/claude/ARCHITECTURE.md
   - docs/claude/specs/credit-offer-orchestration-technical-design.md
-  - 3_VISAO_TECNICA.md
-  - 5_ARQUITEURA_REFERENCIA.md
-  - 7_ADICIONAL.md
+  - docs/inicial/03-visao-tecnica.md
+  - docs/inicial/05-arquitetura-referencia.md
+  - docs/inicial/07-adicional.md
 ---
 
 # TD-0002: Infrastructure Stack and Monorepo Foundation
@@ -36,7 +36,7 @@ Define the confirmed technology stack, monorepo structure, and local development
 
 ## Problem / request
 
-The repository had documented planned architecture (event-driven microservices, Kafka, RabbitMQ, polyglot persistence) but left the runtime stack and monorepo strategy as open decisions. Without these choices, implementation specs cannot define service scaffolding, shared library boundaries, database access patterns, or local development workflows. The user confirmed the following choices on 2026-05-21: Nx monorepo, React 19 + Vite for the banker portal (based on the `reluviari/teddy-open-finance-challenge` reference stack), NestJS for backend microservices, and DynamoDB as the NoSQL store. TypeORM is adopted as the ORM for PostgreSQL-backed services, also following the reference implementation.
+The repository had documented planned architecture (event-driven microservices, Kafka, RabbitMQ, polyglot persistence) but left the runtime stack and monorepo strategy as open decisions. Without these choices, implementation specs cannot define service scaffolding, shared library boundaries, database access patterns, or local development workflows. The user confirmed the following choices on 2026-05-21: Nx monorepo, React 19 + Vite for the banker portal (based on the `reluviari/ACME-open-finance-challenge` reference stack), NestJS for backend microservices, and DynamoDB as the NoSQL store. TypeORM is adopted as the ORM for PostgreSQL-backed services, also following the reference implementation.
 
 ## Goals
 
@@ -65,7 +65,7 @@ The repository had documented planned architecture (event-driven microservices, 
 
 ## Monorepo structure
 
-The Nx workspace root is the repository root. The top-level layout follows the Nx convention and the `apps/`/`libs/` pattern validated by the `teddy-open-finance-challenge` reference:
+The Nx workspace root is the repository root. The top-level layout follows the Nx convention and the `apps/`/`libs/` pattern validated by the `ACME-open-finance-challenge` reference:
 
 ```
 /
@@ -217,7 +217,7 @@ Current validation is documentation-only; no executable project commands exist y
 ### Spec validation now
 
 1. Review this spec against `docs/claude/DECISIONS.md` ADR-0006 through ADR-0012.
-2. Confirm the monorepo structure lists all approximately 18 services documented in `5_ARQUITEURA_REFERENCIA.md` and `6_DIAGRAMA_TEXTUAL.md`.
+2. Confirm the monorepo structure lists all approximately 18 services documented in `docs/inicial/05-arquitetura-referencia.md` and `docs/inicial/06-diagrama-textual.md`.
 3. Confirm the persistence mapping table is consistent with `docs/claude/ARCHITECTURE.md`.
 4. Confirm no credentials, cloud provider specifics, endpoint paths, or domain schemas are invented.
 5. Confirm DynamoDB replaces MongoDB in all references within this spec.
@@ -256,5 +256,5 @@ Non-blocking until later:
 ## Change log
 
 - 2026-05-21: Closed remaining open questions. Resolved: Kafka in Zookeeper mode (ADR-0016), WireMock for Bank Adapter mocks (ADR-0017), vehicle financing as first vertical (ADR-0018). Walking-skeleton scope split into a dedicated spec.
-- 2026-05-21: Updated frontend stack from Next.js to React 19 + Vite based on `reluviari/teddy-open-finance-challenge` reference. Added TypeORM as confirmed ORM. Added observability baseline, GitHub Actions CI pattern, and pre-push hook requirements. Added ADR-0012 through ADR-0015 to decision refs. Closed TypeORM vs Prisma open question.
+- 2026-05-21: Updated frontend stack from Next.js to React 19 + Vite based on `reluviari/ACME-open-finance-challenge` reference. Added TypeORM as confirmed ORM. Added observability baseline, GitHub Actions CI pattern, and pre-push hook requirements. Added ADR-0012 through ADR-0015 to decision refs. Closed TypeORM vs Prisma open question.
 - 2026-05-21: Created initial infrastructure stack and monorepo foundation spec. Confirmed Nx, NestJS, PostgreSQL, DynamoDB (replaces MongoDB), Redis, Docker Compose.

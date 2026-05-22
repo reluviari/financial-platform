@@ -17,8 +17,8 @@ decision_refs:
 related_files:
   - docs/claude/specs/TD-0004-foundation-services.md
   - docs/claude/specs/credit-offer-orchestration-technical-design.md
-  - 4_REQUISITOS_FUNCIONAIS.md
-  - 7_ADICIONAL.md
+  - docs/inicial/04-requisitos-funcionais.md
+  - docs/inicial/07-adicional.md
 ---
 
 # TD-0012: Open Finance Consent and Customer Profile Enrichment

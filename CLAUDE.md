@@ -8,13 +8,13 @@ This repository contains a B2B2C credit origination marketplace, framed as Credi
 
 Current source-of-truth documents:
 
-- `1_PRD.md` — consolidated product requirements, MVP scope, metrics, risks, roadmap.
-- `2_VISAO_EXECUTIVA.md` — executive/product strategy and business model.
-- `3_VISAO_TECNICA.md` — technical architecture vision.
-- `4_REQUISITOS_FUNCIONAIS.md` — functional requirements RF01-RF14.
-- `5_ARQUITEURA_REFERENCIA.md` — reference architecture and design patterns.
-- `6_DIAGRAMA_TEXTUAL.md` — textual architecture/flow diagram.
-- `7_ADICIONAL.md` — expanded conceptual and architectural notes.
+- `docs/inicial/01-prd.md` — consolidated product requirements, MVP scope, metrics, risks, roadmap.
+- `docs/inicial/02-visao-executiva.md` — executive/product strategy and business model.
+- `docs/inicial/03-visao-tecnica.md` — technical architecture vision.
+- `docs/inicial/04-requisitos-funcionais.md` — functional requirements RF01-RF14.
+- `docs/inicial/05-arquitetura-referencia.md` — reference architecture and design patterns.
+- `docs/inicial/06-diagrama-textual.md` — textual architecture/flow diagram.
+- `docs/inicial/07-adicional.md` — expanded conceptual and architectural notes.
 - `docs/claude/PROJECT_CONTEXT.md` — consolidated project context and RF traceability.
 - `docs/claude/ARCHITECTURE.md` — architecture, stack, service boundaries, and operational expectations.
 - `docs/claude/DECISIONS.md` — ADRs and open architecture decisions.
@@ -62,7 +62,7 @@ The MVP covers five financial product verticals: vehicle financing, real estate 
 
 Primary success metrics called out in the docs include simulation-to-proposal/contract conversion, time to contract, API latency under 200ms, offer display within roughly 2 seconds, 99.9% availability, and test coverage above 80% once the platform is mature enough for coverage enforcement.
 
-Functional requirements are identified as RF01-RF14 in `4_REQUISITOS_FUNCIONAIS.md`. Preserve traceability to these RF IDs in specs, implementation issues, code, tests, and reviews where practical.
+Functional requirements are identified as RF01-RF14 in `docs/inicial/04-requisitos-funcionais.md`. Preserve traceability to these RF IDs in specs, implementation issues, code, tests, and reviews where practical.
 
 ## Current implementation shape
 

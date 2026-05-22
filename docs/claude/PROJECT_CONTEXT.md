@@ -23,13 +23,13 @@ This repository now includes Phase 0 / Phase 1 scaffolding for the platform: an 
 
 ## Source documents
 
-- `1_PRD.md` — product requirements, MVP scope, metrics, risks, roadmap.
-- `2_VISAO_EXECUTIVA.md` — executive/product strategy and business model.
-- `3_VISAO_TECNICA.md` — technical architecture vision.
-- `4_REQUISITOS_FUNCIONAIS.md` — functional requirements RF01-RF14.
-- `5_ARQUITEURA_REFERENCIA.md` — reference architecture and design patterns.
-- `6_DIAGRAMA_TEXTUAL.md` — textual architecture/flow diagram.
-- `7_ADICIONAL.md` — expanded conceptual and architectural notes.
+- `docs/inicial/01-prd.md` — product requirements, MVP scope, metrics, risks, roadmap.
+- `docs/inicial/02-visao-executiva.md` — executive/product strategy and business model.
+- `docs/inicial/03-visao-tecnica.md` — technical architecture vision.
+- `docs/inicial/04-requisitos-funcionais.md` — functional requirements RF01-RF14.
+- `docs/inicial/05-arquitetura-referencia.md` — reference architecture and design patterns.
+- `docs/inicial/06-diagrama-textual.md` — textual architecture/flow diagram.
+- `docs/inicial/07-adicional.md` — expanded conceptual and architectural notes.
 
 ## Users and actors
 
@@ -108,7 +108,7 @@ These references are strategic benchmarks, not implementation evidence:
 
 | Reference | Relevance |
 | --- | --- |
-| Teddy Open Finance | Benchmark for credit bridge positioning and end-to-end digital credit origination. |
+| ACME Open Finance | Benchmark for credit bridge positioning and end-to-end digital credit origination. |
 | Franq | Benchmark for independent/personal banker model, product marketplace, and SaaS monthly fee. |
 | Creditas | Benchmark for collateralized credit ecosystem, partner portal, and originator training. |
 | PicPay/BX Blue | Benchmark for strategic movement into guaranteed/payroll-linked credit. |

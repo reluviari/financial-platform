@@ -22,7 +22,7 @@ related_files:
   - docs/claude/ARCHITECTURE.md
   - docs/claude/specs/infrastructure-stack-technical-design.md
   - docs/claude/specs/credit-offer-orchestration-technical-design.md
-  - 4_REQUISITOS_FUNCIONAIS.md
+  - docs/inicial/04-requisitos-funcionais.md
 ---
 
 # TD-0003: Walking Skeleton — Vehicle Financing Simulation Flow

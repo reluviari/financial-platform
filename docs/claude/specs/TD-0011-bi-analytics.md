@@ -16,7 +16,7 @@ related_files:
   - docs/claude/specs/TD-0006-contract-service.md
   - docs/claude/specs/TD-0007-commission-engine.md
   - docs/claude/specs/TD-0008-saas-billing-service.md
-  - 4_REQUISITOS_FUNCIONAIS.md
+  - docs/inicial/04-requisitos-funcionais.md
 ---
 
 # TD-0011: BI / Analytics Service

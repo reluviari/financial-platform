@@ -43,11 +43,11 @@ Source evidence:
 
 - User briefing defines the strategic framing as Credit-as-a-Service / Financial Distribution-as-a-Service, adds six actors, confirms the dual SaaS/commission business model, defines product eligibility by banker profile/certifications/commercial agreements, and adds KPIs such as TVC, active bankers, bank integration error rate, and P95 latency.
 
-- `1_PRD.md` defines the MVP objective as a digital journey connecting the three marketplace actors, with success metrics including API latency under 200ms, offer display in roughly 2 seconds, 99.9% availability, simulation-to-proposal conversion, and reduced time to contract.
-- `4_REQUISITOS_FUNCIONAIS.md` defines RF05 — Simulação de Crédito, RF06 — Consulta de Ofertas, and RF07 — Ranking de Ofertas.
-- `3_VISAO_TECNICA.md` defines an event-driven microservices architecture, parallel bank lookups with timeouts, Bank Adapter isolation, Kafka for domain events, RabbitMQ for operational commands, Outbox Pattern, Correlation ID, JSON logs, OAuth2, mTLS, LGPD, and Open Finance consent.
-- `5_ARQUITEURA_REFERENCIA.md` reinforces the Kafka/RabbitMQ split, database-per-service ownership, retry/DLQ policies, multi-tenant authorization, and asynchronous support services.
-- `6_DIAGRAMA_TEXTUAL.md` describes the simulation and offer flow from API Gateway/Identity to Credit Simulation Service, Kafka `CreditSimulationCreated`, Offer Orchestrator, RabbitMQ `RequestBankOffer`, Bank Adapters, Kafka `OfferReceived`, and Offer Ranking Service.
+- `docs/inicial/01-prd.md` defines the MVP objective as a digital journey connecting the three marketplace actors, with success metrics including API latency under 200ms, offer display in roughly 2 seconds, 99.9% availability, simulation-to-proposal conversion, and reduced time to contract.
+- `docs/inicial/04-requisitos-funcionais.md` defines RF05 — Simulação de Crédito, RF06 — Consulta de Ofertas, and RF07 — Ranking de Ofertas.
+- `docs/inicial/03-visao-tecnica.md` defines an event-driven microservices architecture, parallel bank lookups with timeouts, Bank Adapter isolation, Kafka for domain events, RabbitMQ for operational commands, Outbox Pattern, Correlation ID, JSON logs, OAuth2, mTLS, LGPD, and Open Finance consent.
+- `docs/inicial/05-arquitetura-referencia.md` reinforces the Kafka/RabbitMQ split, database-per-service ownership, retry/DLQ policies, multi-tenant authorization, and asynchronous support services.
+- `docs/inicial/06-diagrama-textual.md` describes the simulation and offer flow from API Gateway/Identity to Credit Simulation Service, Kafka `CreditSimulationCreated`, Offer Orchestrator, RabbitMQ `RequestBankOffer`, Bank Adapters, Kafka `OfferReceived`, and Offer Ranking Service.
 
 Traceability:
 
@@ -197,7 +197,7 @@ Current validation is documentation-only because no executable project commands 
 
 ### Spec validation now
 
-1. Review this spec against `1_PRD.md`, `3_VISAO_TECNICA.md`, `4_REQUISITOS_FUNCIONAIS.md`, `5_ARQUITEURA_REFERENCIA.md`, and `6_DIAGRAMA_TEXTUAL.md`.
+1. Review this spec against `docs/inicial/01-prd.md`, `docs/inicial/03-visao-tecnica.md`, `docs/inicial/04-requisitos-funcionais.md`, `docs/inicial/05-arquitetura-referencia.md`, and `docs/inicial/06-diagrama-textual.md`.
 2. Confirm RF05, RF06, and RF07 are mapped to requirements and acceptance criteria.
 3. Confirm no application stack, endpoint path, schema, credential, infrastructure, or partner-specific detail was invented.
 4. Confirm Kafka/RabbitMQ split, Transactional Outbox, database-per-service ownership, Bank Adapter isolation, tenant isolation, LGPD, PII masking, auditability, and Correlation ID are represented.

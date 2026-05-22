@@ -40,7 +40,7 @@ O valor central deste modelo de negócio reside em transformar uma operação hi
 Problema a resolver: Atualmente, os bankers enfrentam múltiplos processos manuais, falta de padronização e necessidade de acessar diversos portais bancários para simular uma única operação
 .
 A solução: Uma infraestrutura que centraliza a consulta, comparação e contratação, reduzindo drasticamente o tempo entre a simulação e a proposta formal
-. Benchmarks como a Teddy Open Finance e a Franq reforçam essa visão ao se posicionarem como a "ponte" que rompe as barreiras dos sistemas legados das instituições tradicionais
+. Benchmarks como a ACME Open Finance e a Franq reforçam essa visão ao se posicionarem como a "ponte" que rompe as barreiras dos sistemas legados das instituições tradicionais
 .
 2. A Tese do Produto: Autonomia e Monetização
 A visão estratégica foca em dar protagonismo ao banker (ou "Personal Banker"), permitindo que ele atue com independência em relação aos grandes bancos
@@ -50,7 +50,7 @@ Autonomia: O banker é o dono da sua carteira de clientes e tem liberdade para r
 Modelo de Negócio Híbrido: A sustentabilidade financeira vem da combinação de SaaS (mensalidade paga pelo banker pelo uso da tecnologia) e comissão por performance (ganho sobre cada contrato fechado)
 .
 3. Visão Ampla: O Ecossistema de Originação no Mercado
-As fontes externas (como Creditas, Franq e Teddy) mostram que esse mercado está em expansão acelerada, impulsionado pela digitalização e pelo Open Finance
+As fontes externas (como Creditas, Franq e ACME) mostram que esse mercado está em expansão acelerada, impulsionado pela digitalização e pelo Open Finance
 .
 Impacto do Open Finance: Ele é visto como o "futuro da originação", permitindo o compartilhamento seguro de dados para que os bancos ofereçam taxas mais personalizadas e os bankers tenham uma análise de crédito muito mais precisa do cliente
 .

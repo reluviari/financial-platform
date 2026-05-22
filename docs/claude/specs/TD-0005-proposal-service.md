@@ -18,7 +18,7 @@ decision_refs:
 related_files:
   - docs/claude/specs/credit-offer-orchestration-technical-design.md
   - docs/claude/specs/TD-0004-foundation-services.md
-  - 4_REQUISITOS_FUNCIONAIS.md
+  - docs/inicial/04-requisitos-funcionais.md
 ---
 
 # TD-0005: Proposal Service

@@ -117,7 +117,7 @@ Resolved on 2026-05-21 by user selection.
 
 | ID | Question | Status | Default proposed | Answer | ADR |
 | --- | --- | --- | --- | --- | --- |
-| OP-Q1 | Cloud target for production (AWS, GCP, Azure, Render+Vercel like teddy)? | pending | — | — | — |
+| OP-Q1 | Cloud target for production (AWS, GCP, Azure, Render+Vercel like ACME)? | pending | — | — | — |
 | OP-Q2 | OpenTelemetry tracing collector and log aggregation platform? | pending | — | — | — |
 | OP-Q3 | Secret management for production (cloud-native vs HashiCorp Vault)? | pending | — | — | — |
 | OP-Q4 | Backup, retention, and disaster recovery policy per data store? | pending | — | — | — |

@@ -25,7 +25,7 @@ related_files:
   - docs/claude/ARCHITECTURE.md
   - docs/claude/specs/infrastructure-stack-technical-design.md
   - docs/claude/specs/walking-skeleton-vehicle-financing.md
-  - 4_REQUISITOS_FUNCIONAIS.md
+  - docs/inicial/04-requisitos-funcionais.md
 ---
 
 # TD-0004: Foundation Services — Banker, Institution, Product Catalog, Customer

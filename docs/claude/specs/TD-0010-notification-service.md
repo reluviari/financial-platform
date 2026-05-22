@@ -16,7 +16,7 @@ decision_refs:
   - ADR-0021
 related_files:
   - docs/claude/specs/TD-0006-contract-service.md
-  - 4_REQUISITOS_FUNCIONAIS.md
+  - docs/inicial/04-requisitos-funcionais.md
 ---
 
 # TD-0010: Notification Service — SMS and WhatsApp

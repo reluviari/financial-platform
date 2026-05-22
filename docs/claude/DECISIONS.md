@@ -6,7 +6,7 @@ This file records architecture and infrastructure decisions as ADRs (Architectur
 
 **Why:** The product connects three marketplace actors through a multi-step origination journey with parallel external integrations. An event-driven microservices approach provides domain isolation, independent scalability, asynchronous partner communication, and auditability of all financial state transitions.
 
-Evidence: `1_PRD.md`, `3_VISAO_TECNICA.md`, `5_ARQUITEURA_REFERENCIA.md`, `6_DIAGRAMA_TEXTUAL.md`, user briefing.
+Evidence: `docs/inicial/01-prd.md`, `docs/inicial/03-visao-tecnica.md`, `docs/inicial/05-arquitetura-referencia.md`, `docs/inicial/06-diagrama-textual.md`, user briefing.
 
 **How to apply:** Maintain approximately 18 specialized services with boundaries aligned to business domains. Do not collapse the origination workflow into a monolith. Keep domain logic independent of infrastructure adapters. Preserve database-per-service ownership.
 
@@ -14,7 +14,7 @@ Evidence: `1_PRD.md`, `3_VISAO_TECNICA.md`, `5_ARQUITEURA_REFERENCIA.md`, `6_DIA
 
 **Why:** Domain facts that already happened (such as `CreditSimulationCreated` and `ContractCreated`) need history, fan-out, and audit-trail semantics that Kafka provides. Operational commands (such as `RequestBankOffer`, CRM sync, and SMS dispatch) need retry and DLQ semantics that RabbitMQ provides. Using both avoids forcing a single broker to serve two incompatible messaging semantics.
 
-Evidence: `3_VISAO_TECNICA.md`, `5_ARQUITEURA_REFERENCIA.md`, user briefing.
+Evidence: `docs/inicial/03-visao-tecnica.md`, `docs/inicial/05-arquitetura-referencia.md`, user briefing.
 
 **How to apply:** Route domain events through Kafka topics. Route work commands and operational tasks through RabbitMQ queues with retry and DLQ policies. Do not collapse these two brokers into a single abstraction without revisiting this rationale explicitly.
 
@@ -22,7 +22,7 @@ Evidence: `3_VISAO_TECNICA.md`, `5_ARQUITEURA_REFERENCIA.md`, user briefing.
 
 **Why:** A service that writes state to its database and then publishes a Kafka event can fail between the two operations, losing the event. The Transactional Outbox pattern ensures the event is only published after the database transaction commits, providing atomic guarantees.
 
-Evidence: `3_VISAO_TECNICA.md`, `5_ARQUITEURA_REFERENCIA.md`, `1_PRD.md`, user briefing.
+Evidence: `docs/inicial/03-visao-tecnica.md`, `docs/inicial/05-arquitetura-referencia.md`, `docs/inicial/01-prd.md`, user briefing.
 
 **How to apply:** Implement Outbox in at least Credit Simulation Service, Proposal Service, and Contract Service. Write events to an outbox table in the same transaction as the domain state change. Use a relay process to publish confirmed events to Kafka.
 
@@ -30,7 +30,7 @@ Evidence: `3_VISAO_TECNICA.md`, `5_ARQUITEURA_REFERENCIA.md`, `1_PRD.md`, user b
 
 **Why:** Each financial institution has its own API protocol, authentication, payload format, and SLA behavior. Isolating each bank in a dedicated adapter prevents partner-specific failures from affecting other institutions or core services, and allows each adapter to be versioned and deployed independently.
 
-Evidence: `3_VISAO_TECNICA.md`, `5_ARQUITEURA_REFERENCIA.md`, user briefing.
+Evidence: `docs/inicial/03-visao-tecnica.md`, `docs/inicial/05-arquitetura-referencia.md`, user briefing.
 
 **How to apply:** Create one Bank Adapter app per institution in the Nx monorepo. Each adapter handles only its institution's auth, payload normalization, and error handling. Do not allow partner-specific payloads or protocols to leak into core domain services.
 
@@ -38,7 +38,7 @@ Evidence: `3_VISAO_TECNICA.md`, `5_ARQUITEURA_REFERENCIA.md`, user briefing.
 
 **Why:** Shared databases create implicit coupling between services, making independent deployments difficult and increasing the risk that changes in one service corrupt another's data. Database-per-service enforces clear ownership and enables independent schema evolution.
 
-Evidence: `CLAUDE.md`, `7_ADICIONAL.md`, user briefing.
+Evidence: `CLAUDE.md`, `docs/inicial/07-adicional.md`, user briefing.
 
 **How to apply:** Each microservice owns its data store. No service may read or write another service's database directly. Use events, APIs, or approved shared-read models where cross-service data is needed.
 
@@ -52,9 +52,9 @@ Evidence: User confirmation (2026-05-21).
 
 ## ADR-0007: React 19 + Vite for the banker-facing frontend
 
-**Why:** The reference implementation (`teddy-open-finance-challenge`) validates React 19 + Vite as a productive, proven frontend stack in the same Nx monorepo setup. Vite provides fast hot-reload and optimized production builds. React Hook Form handles form validation, React Router manages routing and URL state, Recharts covers dashboard charts, and Tailwind CSS covers styling. This stack integrates naturally with the Nx monorepo and shares TypeScript type libraries with NestJS backend services. It supersedes the earlier Next.js mention.
+**Why:** The reference implementation (`ACME-open-finance-challenge`) validates React 19 + Vite as a productive, proven frontend stack in the same Nx monorepo setup. Vite provides fast hot-reload and optimized production builds. React Hook Form handles form validation, React Router manages routing and URL state, Recharts covers dashboard charts, and Tailwind CSS covers styling. This stack integrates naturally with the Nx monorepo and shares TypeScript type libraries with NestJS backend services. It supersedes the earlier Next.js mention.
 
-Evidence: User confirmation via reference to `reluviari/teddy-open-finance-challenge` (2026-05-21). Supersedes the earlier Next.js reference.
+Evidence: User confirmation via reference to `reluviari/ACME-open-finance-challenge` (2026-05-21). Supersedes the earlier Next.js reference.
 
 **How to apply:** Create a React + Vite app at `apps/banker-portal/` in the Nx workspace. Use React Router for client-side routing and protected routes. Use React Hook Form for simulation, proposal, and onboarding forms. All API calls route through the API Gateway; the frontend must attach the banker's JWT on every request and enforce tenant context. Use Vitest + Testing Library for component tests and Playwright for E2E browser tests, following the same pattern as the reference repo. Do not embed direct database or service calls in the frontend.
 
@@ -70,7 +70,7 @@ Evidence: User confirmation (Next.js + Nx, 2026-05-21), architecture requirement
 
 **Why:** Financial data such as contracts, proposals, commissions, billing records, identity and access, and audit trails require strong consistency, ACID transactions, and relational integrity. PostgreSQL is a proven, open-source relational database that satisfies these requirements and has strong ORM support in the NestJS ecosystem.
 
-Evidence: `docs/claude/ARCHITECTURE.md`, `7_ADICIONAL.md`, user briefing, project documentation.
+Evidence: `docs/claude/ARCHITECTURE.md`, `docs/inicial/07-adicional.md`, user briefing, project documentation.
 
 **How to apply:** All services that manage financial state, identity, permissions, contracts, proposals, commissions, and billing must use PostgreSQL. Each service owns its own PostgreSQL database or isolated schema. For Docker local development, run a shared PostgreSQL container with separate databases per service.
 
@@ -86,15 +86,15 @@ Evidence: User confirmation (2026-05-21). Supersedes MongoDB references in `docs
 
 **Why:** The Offer Orchestrator manages temporary correlation state, timeout tracking, and partial offer aggregation with low-latency requirements during the simulation-to-offers flow. Redis provides in-memory key-value storage suitable for ephemeral orchestration state, request correlation, and TTL-based timeout enforcement.
 
-Evidence: `docs/claude/ARCHITECTURE.md`, `7_ADICIONAL.md`, `docs/claude/specs/credit-offer-orchestration-technical-design.md`, user briefing.
+Evidence: `docs/claude/ARCHITECTURE.md`, `docs/inicial/07-adicional.md`, `docs/claude/specs/credit-offer-orchestration-technical-design.md`, user briefing.
 
 **How to apply:** Use Redis exclusively for temporary and ephemeral orchestration state in the Offer Orchestrator Service. Do not store durable financial records or audit data in Redis. Set appropriate TTLs for correlation keys and partial offer state. For local development, run Redis via Docker Compose.
 
 ## ADR-0012: TypeORM as ORM for NestJS services on PostgreSQL
 
-**Why:** The reference implementation (`teddy-open-finance-challenge`) uses TypeORM with NestJS and PostgreSQL successfully, including migrations, entity definitions, soft deletes, and audit timestamps. TypeORM has first-class NestJS integration via `@nestjs/typeorm`, supports the decorator-based entity model, and provides a migration CLI compatible with the financial platform's need for versioned schema changes.
+**Why:** The reference implementation (`ACME-open-finance-challenge`) uses TypeORM with NestJS and PostgreSQL successfully, including migrations, entity definitions, soft deletes, and audit timestamps. TypeORM has first-class NestJS integration via `@nestjs/typeorm`, supports the decorator-based entity model, and provides a migration CLI compatible with the financial platform's need for versioned schema changes.
 
-Evidence: Reference repo stack (`reluviari/teddy-open-finance-challenge`), user confirmation (2026-05-21). Closes the TypeORM vs Prisma open question in favor of TypeORM.
+Evidence: Reference repo stack (`reluviari/ACME-open-finance-challenge`), user confirmation (2026-05-21). Closes the TypeORM vs Prisma open question in favor of TypeORM.
 
 **How to apply:** Use TypeORM as the ORM for all PostgreSQL-backed NestJS services. Define entities with decorators. Use TypeORM migrations for schema evolution. Each service owns its own migrations directory. Use `class-validator` and `class-transformer` for DTO validation, following the reference pattern.
 
@@ -102,7 +102,7 @@ Evidence: Reference repo stack (`reluviari/teddy-open-finance-challenge`), user 
 
 **Why:** The reference implementation validates a CI pattern where separate GitHub Actions workflows run for frontend and backend changes using path filters, so a change in one app does not trigger the other app's pipeline. A pre-push git hook blocks pushes when tests fail. This reduces CI noise and shortens feedback loops in a monorepo with many independent services.
 
-Evidence: Reference repo CI structure (`reluviari/teddy-open-finance-challenge`), user confirmation (2026-05-21).
+Evidence: Reference repo CI structure (`reluviari/ACME-open-finance-challenge`), user confirmation (2026-05-21).
 
 **How to apply:** Create separate GitHub Actions workflow files per service/app group with `paths` filters. Each workflow runs lint, unit tests, and build steps. Backend workflows run E2E tests against a PostgreSQL service container. A `.githooks/pre-push` hook runs unit and E2E tests before push and is activated via `prepare` script in `package.json`. Playwright E2E frontend tests run manually before releases, not in CI, due to infrastructure cost.
 
@@ -110,13 +110,13 @@ Evidence: Reference repo CI structure (`reluviari/teddy-open-finance-challenge`)
 
 **Why:** The reference implementation ships `/healthz`, `/metrics` (Prometheus format), and structured JSON logs as baseline observability for every service. Health endpoints allow load balancers and orchestrators to detect unhealthy instances. Prometheus metrics enable dashboards and alerting. Structured JSON logs enable aggregation and correlation in tools such as CloudWatch, Datadog, or ELK.
 
-Evidence: Reference repo observability implementation (`reluviari/teddy-open-finance-challenge`), architecture docs, user briefing Correlation ID requirement.
+Evidence: Reference repo observability implementation (`reluviari/ACME-open-finance-challenge`), architecture docs, user briefing Correlation ID requirement.
 
 **How to apply:** Every NestJS service must expose `GET /healthz` and `GET /metrics` (Prometheus). All logs must be structured JSON with at minimum `timestamp`, `level`, `context`, `message`, and `correlationId`. Use the `libs/logging/` shared library for consistent log format. PII fields must be redacted before logging. This baseline does not preclude adding OpenTelemetry tracing or a richer observability stack in a future approved spec.
 
 ## ADR-0015: Docker Compose for local development simulation
 
-**Why:** The platform requires multiple infrastructure services (PostgreSQL, DynamoDB Local, Redis, Kafka, RabbitMQ) alongside several application microservices and Bank Adapter mocks. Docker Compose provides a portable, version-controlled way to run the full local environment without cloud dependencies. The reference repo (`teddy-open-finance-challenge`) validates this approach with `healthcheck` + `depends_on: condition: service_healthy` ensuring startup ordering.
+**Why:** The platform requires multiple infrastructure services (PostgreSQL, DynamoDB Local, Redis, Kafka, RabbitMQ) alongside several application microservices and Bank Adapter mocks. Docker Compose provides a portable, version-controlled way to run the full local environment without cloud dependencies. The reference repo (`ACME-open-finance-challenge`) validates this approach with `healthcheck` + `depends_on: condition: service_healthy` ensuring startup ordering.
 
 Evidence: User confirmation (2026-05-21), reference repo pattern, project architecture requirements.
 
@@ -142,7 +142,7 @@ Evidence: Project decision (2026-05-21).
 
 **Why:** Vehicle financing has the simplest simulation input shape (CPF/CNPJ plus vehicle data and value/term), the most established partner API patterns in the Brazilian market, and is explicitly named in the briefing as a target audience for "lojistas, concessionárias e bankers especializados". It avoids the additional complexity of real estate appraisal, home equity property documentation, consortium quota mechanics, and PF/PJ payroll-link analysis. Scaffolding this vertical first allows the full simulation-to-ranked-offers walking skeleton (RF05, RF06, RF07) to be validated end-to-end without partner-specific dependencies that are unique to other verticals.
 
-Evidence: Project decision (2026-05-21), `1_PRD.md` MVP product list, `2_VISAO_EXECUTIVA.md` vehicle financing audience description, `docs/claude/specs/credit-offer-orchestration-technical-design.md` scope.
+Evidence: Project decision (2026-05-21), `docs/inicial/01-prd.md` MVP product list, `docs/inicial/02-visao-executiva.md` vehicle financing audience description, `docs/claude/specs/credit-offer-orchestration-technical-design.md` scope.
 
 **How to apply:** The first scaffolding sprint covers Foundation services (API Gateway, Identity, Banker, Product Catalog, Customer) plus the Simulation phase services for vehicle financing (Credit Simulation, Offer Orchestrator, two Bank Adapter mocks for vehicle financing institutions, Offer Ranking) and the React + Vite banker portal. Proposal, Contract, Commission, Billing, CRM, Notification, BI, Audit, and Open Finance Consent services are deferred to later sprints with their own approved specs. Real estate, home equity, consortium, and PF/PJ verticals are deferred until vehicle financing is validated end-to-end.
 

@@ -8,7 +8,7 @@ Use for new user-facing or system capabilities in the credit origination marketp
 
 ## Required context
 - User request or approved spec
-- Relevant RF IDs from `4_REQUISITOS_FUNCIONAIS.md`
+- Relevant RF IDs from `docs/inicial/04-requisitos-funcionais.md`
 - Product and architecture docs
 - Available validation commands
 

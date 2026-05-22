@@ -17,7 +17,7 @@ decision_refs:
   - ADR-0014
 related_files:
   - docs/claude/specs/TD-0004-foundation-services.md
-  - 4_REQUISITOS_FUNCIONAIS.md
+  - docs/inicial/04-requisitos-funcionais.md
 ---
 
 # TD-0008: SaaS Billing and Subscription Service

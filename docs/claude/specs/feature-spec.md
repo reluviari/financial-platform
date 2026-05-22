@@ -10,7 +10,7 @@ Describe the user or business outcome this feature must achieve.
 
 ## Background
 
-Capture relevant context and evidence from source documents, user context, or existing specs. Map to RF01-RF14 from `4_REQUISITOS_FUNCIONAIS.md` where practical.
+Capture relevant context and evidence from source documents, user context, or existing specs. Map to RF01-RF14 from `docs/inicial/04-requisitos-funcionais.md` where practical.
 
 ## Scope
 

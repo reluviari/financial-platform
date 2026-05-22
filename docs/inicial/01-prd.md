@@ -66,7 +66,7 @@ Open Finance: Integração para enriquecimento de perfil de crédito mediante co
 Auditoria: Trilha completa de ações críticas (login, simulação, assinatura de contrato)
 .
 8. Análise Competitiva (Baseada em Referências)
-De acordo com as referências, a Teddy Digital é o principal benchmark, destacando-se pelo ecossistema Teddy 360 e pioneirismo no Open Finance para originação
+De acordo com as referências, a ACME Digital é o principal benchmark, destacando-se pelo ecossistema ACME 360 e pioneirismo no Open Finance para originação
 .
 Pontos de Atenção: A plataforma deve focar em reduzir o "atrito" que bankers enfrentam hoje com processos manuais e múltiplos logins em portais de bancos diferentes
 .

@@ -13,9 +13,9 @@ Use for feature scoping, spec drafting, acceptance criteria, and roadmap alignme
 
 ## Inputs
 - User request
-- `1_PRD.md`
-- `2_VISAO_EXECUTIVA.md`
-- `4_REQUISITOS_FUNCIONAIS.md`
+- `docs/inicial/01-prd.md`
+- `docs/inicial/02-visao-executiva.md`
+- `docs/inicial/04-requisitos-funcionais.md`
 - Existing specs under `docs/claude/specs/`
 
 ## What to inspect

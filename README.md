@@ -1,226 +1,217 @@
-# Marketplace de Originação de Crédito B2B2C — Claude / AI Workflow
+# Marketplace de Originação de Crédito B2B2C
 
-This README describes how the project is structured for AI-assisted development under spec-driven development (SSD) discipline.
+A B2B2C credit origination marketplace that connects bankers/originators, financial institutions, and end customers through a single digital journey for simulation, offer comparison, proposal flow, and future contract/commission operations.
 
-## 1. Project framing
+## Market context and value proposition
 
-The repository contains a planned B2B2C credit origination marketplace, framed as Credit-as-a-Service / Financial Distribution-as-a-Service. The product connects:
+The platform is positioned as Credit-as-a-Service / Financial Distribution-as-a-Service.
 
-| Actor | Role |
+| Audience | Value |
 | --- | --- |
-| Financial institutions | Provide credit products through Bank Adapters (one per institution). |
-| Bankers / originators | Primary platform users who simulate, compare, propose, contract, and track products. |
-| End customers | Borrowers (PF or PJ) who contract through the banker journey. |
+| Bankers/originators | Replace fragmented bank portals with a single journey for product access, simulations, comparison, tracking, and commission visibility. |
+| Financial institutions | Distribute credit products through qualified originators without exposing legacy-system complexity. |
+| End customers | Receive a faster, more transparent borrowing experience through their banker. |
+| Platform owner | Monetize through SaaS subscriptions, commissions per closed contract, and operational intelligence. |
 
-## 2. Current repository state
-
-Scaffolding of Phase 0 is in progress. The repository now contains:
-
-- Source documents `1_PRD.md` through `7_ADICIONAL.md`.
-- Claude/AI workflow assets under `.claude/`.
-- Architecture documentation under `docs/claude/` including ADRs, roadmap, and specs.
-- Spec index at `docs/claude/specs/INDEX.md` covering RF01-RF14 and Open Finance.
-- Pending-decisions tracker at `docs/claude/PENDING_DECISIONS.md`.
-
-Once Phase 0 scaffolding completes, the repository will also contain the Nx workspace, NestJS apps, React + Vite frontend, Docker Compose stack, and CI/CD assets.
-
-## 3. Confirmed stack (Phase 0)
-
-| Layer | Choice | ADR |
-| --- | --- | --- |
-| Monorepo | Nx 20 (`apps/` + `libs/`) | ADR-0006 |
-| Frontend | React 19 + Vite + Tailwind | ADR-0007 |
-| Backend | NestJS 11 + TypeORM | ADR-0008, ADR-0012 |
-| SQL | PostgreSQL 16 | ADR-0009 |
-| NoSQL | DynamoDB (replaces MongoDB) | ADR-0010 |
-| Cache / orchestration state | Redis | ADR-0011 |
-| Domain events | Kafka (Zookeeper mode) | ADR-0002, ADR-0016 |
-| Operational commands | RabbitMQ | ADR-0002 |
-| Bank Adapter mocks | WireMock | ADR-0017 |
-| Local dev | Docker Compose | ADR-0015 |
-| Observability baseline | `/healthz`, `/metrics`, JSON logs | ADR-0014 |
-| CI | GitHub Actions with path filters | ADR-0013 |
-| Notifications | SMS + WhatsApp via DynamoDB-backed history | ADR-0019, ADR-0021 |
-| BI output | Data Warehouse (product TBD) | ADR-0020 |
-
-Reference stack repo: [reluviari/teddy-open-finance-challenge](https://github.com/reluviari/teddy-open-finance-challenge).
-
-## 4. Specs and roadmap
-
-| Phase | Goal | Specs |
-| --- | --- | --- |
-| 0 | Monorepo, infrastructure, vehicle financing walking skeleton | TD-0002, TD-0003 |
-| 1 | Foundation services (Banker, Institution, Catalog, Customer) | TD-0004 |
-| 2 | Simulation and offers | TD-0001 |
-| 3 | Ranking and proposal | TD-0001, TD-0005 |
-| 4 | Contract, commission, billing | TD-0006, TD-0007, TD-0008 |
-| 5 | CRM, notifications, BI | TD-0009, TD-0010, TD-0011 |
-| 6 | Open Finance | TD-0012 |
-
-The full RF01-RF14 + Open Finance traceability matrix lives in `docs/claude/specs/INDEX.md` and `docs/claude/PROJECT_CONTEXT.md`.
-
-## 5. Architecture diagram (target)
+## Local architecture
 
 ```mermaid
 graph TD
-    Banker((Banker)) --> Gateway[API Gateway / Identity]
-    Customer((Customer)) -.->|Consent| OpenFinance[Open Finance Consent Service]
+    Portal[banker-portal React + Vite] --> Gateway[api-gateway NestJS]
 
-    Gateway --> BankerSvc[Banker Service]
-    Gateway --> InstitutionSvc[Institution Service]
-    Gateway --> CatalogSvc[Product Catalog Service]
-    Gateway --> CustomerSvc[Customer Service]
-    Gateway --> SimulationSvc[Credit Simulation Service]
+    Gateway --> Identity[identity-service]
+    Gateway --> Banker[banker-service]
+    Gateway --> Institution[institution-service]
+    Gateway --> Catalog[product-catalog-service]
+    Gateway --> Customer[customer-service]
+    Gateway --> Simulation[credit-simulation-service]
+    Gateway --> Ranking[offer-ranking-service]
 
-    SimulationSvc -->|CreditSimulationCreated| Kafka[(Kafka domain events)]
-    Kafka --> Orchestrator[Offer Orchestrator]
-    Orchestrator -->|RequestBankOffer| Rabbit[(RabbitMQ work queues)]
-    Rabbit --> AdapterA[Bank Adapter A → WireMock A]
-    Rabbit --> AdapterB[Bank Adapter B → WireMock B]
-    AdapterA -->|OfferReceived| Kafka
-    AdapterB -->|OfferReceived| Kafka
-    Kafka --> Ranking[Offer Ranking]
-    Ranking --> Proposal[Proposal Service]
-    Proposal --> Contract[Contract Service]
-    Contract --> Commission[Commission Service]
-    Contract --> Billing[Billing Service]
-    Kafka -.-> CRM[CRM Integration Service]
-    Kafka -.-> Notifications[Notification Service - SMS, WhatsApp]
-    Kafka -.-> BI[BI / Analytics Service]
-    Kafka -.-> Audit[Audit & Compliance Service]
+    Simulation --> Orchestrator[offer-orchestrator-service]
+    Orchestrator --> AdapterA[bank-adapter-vehicle-mock-a]
+    Orchestrator --> AdapterB[bank-adapter-vehicle-mock-b]
+    AdapterA --> WireMockA[WireMock vehicle A]
+    AdapterB --> WireMockB[WireMock vehicle B]
+    Orchestrator --> Redis[(Redis)]
+    Ranking --> Redis
+
+    Identity --> Postgres[(PostgreSQL)]
+    Banker --> Postgres
+    Institution --> Postgres
+    Catalog --> Postgres
+    Customer --> Postgres
+    Simulation --> Postgres
+
+    Simulation -. domain events .-> Kafka[(Kafka)]
+    Orchestrator -. commands .-> RabbitMQ[(RabbitMQ)]
+    Kafka -. future consumers .-> CRM[CRM / BI / Notifications / Audit]
+    Dynamo[(DynamoDB Local)] -. flexible stores .-> CRM
 ```
 
-## 6. How to run locally
+## Prerequisites
 
-After Phase 0 scaffolding completes:
+| Tool | Evidence |
+| --- | --- |
+| Node.js >= 20 | `package.json` `engines.node`, `.nvmrc` |
+| npm | `package-lock.json`, npm workspaces in `package.json` |
+| Docker / Docker Compose | `docker-compose.yml`, `docker/` |
+
+## How to run locally
 
 ```bash
 cp .env.example .env
-npm run compose:build   # primeira vez ou após mudar código (10–20 min)
-npm run compose:up      # sobe stack sem rebuild (~1–3 min)
-npm run seed:portal     # dados de teste (banker, cliente, instituições)
+npm install
+npm run compose:build
+npm run compose:up
+npm run seed:portal
 ```
 
-Frontend: `http://localhost:5173` — login `admin@platform.com` / `password123`  
-API Gateway: `http://localhost:3000`
+For portal-only development:
 
-## 7. Available commands
+```bash
+npm run dev:portal
+```
 
-After scaffolding, the planned commands follow the reference repo pattern:
+Local ports are defined in `.env.example`. Safe local seed credentials are also documented there and are marked local-development only.
+
+## Available scripts
 
 | Command | Purpose |
 | --- | --- |
-| `npm run compose:build` | Rebuild das imagens Docker dos apps (lento; só quando necessário) |
-| `npm run compose:up` | Sobe stack completo **sem** rebuild (uso diário) |
-| `npm run seed:portal` | Seed idempotente para portal / walking skeleton |
-| `npm run dev:portal` | Vite dev server do portal (sem Docker) |
-| `npm run dev` | Run all apps in dev mode |
-| `npm run build` | Build all apps |
-| `npm run test` | Run unit/component tests across apps |
-| `npm run test:e2e:back` | Run backend E2E tests |
-| `npm run test:e2e:front` | Run Playwright E2E (manual, not in CI) |
-| `npm run lint` | Lint all projects |
-| `npm run format` | Prettier formatting |
+| `npm run lint` | Run Nx lint targets across projects. |
+| `npm run test` | Run Nx test targets across projects. |
+| `npm run build` | Run Nx build targets across projects. |
+| `npm run format` | Apply Nx/Prettier formatting. |
+| `npm run format:check` | Check formatting without writing. |
+| `npm run seed:phase1` | Seed Phase 1 local development data. |
+| `npm run seed:portal` | Alias for Phase 1 portal seed. |
+| `npm run compose:up` | Start the local stack through `scripts/compose-up.sh`. |
+| `npm run compose:build` | Build/start the local stack through `scripts/compose-build.sh`. |
+| `npm run dev:portal` | Serve the banker portal through Nx. |
 
-## 8. Folder structure (target)
+CI uses affected checks from `.github/workflows/ci.yml`:
+
+```bash
+npx nx format:check
+npx nx affected -t lint --parallel=3
+npx nx affected -t test --parallel=3 --ci --code-coverage
+npx nx affected -t build --parallel=3
+```
+
+## Main functional scope
+
+| Requirement | Capability | Current phase/spec |
+| --- | --- | --- |
+| RF01 | Banker management | TD-0004 |
+| RF02 | Financial institution management | TD-0004 |
+| RF03 | Product catalog | TD-0004 |
+| RF04 | End customer management | TD-0004 |
+| RF05 | Credit simulation | TD-0001 / walking skeleton |
+| RF06 | Offer lookup | TD-0001 / walking skeleton |
+| RF07 | Offer ranking | TD-0001 / walking skeleton |
+| RF08 | Proposal creation | TD-0005 |
+| RF09 | Contract completion | TD-0006 |
+| RF10 | Commission engine | TD-0007 |
+| RF11 | SaaS billing/subscription | TD-0008 |
+| RF12 | CRM integration | TD-0009 |
+| RF13 | SMS and WhatsApp notification | TD-0010 |
+| RF14 | BI/Analytics | TD-0011 |
+| Open Finance | Consent and profile enrichment | TD-0012 |
+
+## API endpoints
+
+Repository documentation currently identifies these local walking-skeleton routes. Verify current controllers before relying on the full contract.
+
+| Service | Endpoint | Purpose |
+| --- | --- | --- |
+| API Gateway | Proxy routes under `/api/v1/*` | Entry point for auth, foundation services, simulations, and rankings. |
+| Identity Service | `POST /api/v1/auth/login` | JWT skeleton login for local flow. |
+| Credit Simulation Service | `POST /api/v1/simulations` | Create a vehicle simulation and trigger offer orchestration. |
+| Offer Orchestrator Service | `POST /api/v1/orchestrations` | Run parallel adapter calls with timeout and Redis state. |
+| Bank Adapter Vehicle Mock A/B | `POST /api/v1/offers/request` | Normalize offers from WireMock-backed partner mocks. |
+| Offer Ranking Service | `GET /api/v1/rankings/:simulationId` | Read ranked offers for a simulation. |
+| Health endpoints | `/healthz`, `/readyz`, `/metrics` | Service health/readiness/Prometheus baseline where implemented. |
+
+## Technology stack
+
+| Layer | Technology | Evidence |
+| --- | --- | --- |
+| Monorepo | Nx 22 | `package.json`, `nx.json` |
+| Language | TypeScript | `tsconfig.base.json`, app/lib configs |
+| Backend | NestJS 11 | `@nestjs/*` dependencies, apps under `apps/*-service` |
+| Frontend | React 19 + Vite | `react`, `vite`, `@nx/vite`, `apps/banker-portal` |
+| SQL | PostgreSQL 16 | `docker-compose.yml`, ADRs |
+| ORM | TypeORM | `typeorm`, `@nestjs/typeorm` dependencies |
+| Cache/orchestration state | Redis 7 | `docker-compose.yml`, ADRs |
+| Domain events | Kafka + Zookeeper | `docker-compose.yml`, ADRs |
+| Operational commands | RabbitMQ | `docker-compose.yml`, ADRs |
+| NoSQL local | DynamoDB Local | `docker-compose.yml`, `.env.example` |
+| Bank mocks | WireMock | `docker-compose.yml`, `docker/wiremock/` |
+| Logging/metrics | Pino + Prometheus client | `nestjs-pino`, `pino`, `prom-client` dependencies |
+| Testing | Jest, Vitest, Playwright, Testing Library | `package.json`, project configs |
+| CI | GitHub Actions | `.github/workflows/ci.yml`, `.github/workflows/docker-build.yml` |
+
+## Folder structure
 
 ```txt
 .
-├── 1_PRD.md ... 7_ADICIONAL.md     Source documents
-├── CLAUDE.md                        Project conventions for AI
-├── README.md / README_SUGGESTED_CLAUDE.md
-├── docker-compose.yml               Full local stack (post-scaffolding)
-├── nx.json / package.json / tsconfig.base.json (post-scaffolding)
-├── .env.example                     Sample environment variables
-├── .github/workflows/               CI workflows per app
-├── .githooks/pre-push               Git pre-push hook
-├── .claude/                         AI workflow assets
-│   ├── agents/
-│   ├── commands/
-│   ├── skills/
-│   └── workflows/
-├── docs/
-│   └── claude/
-│       ├── PROJECT_CONTEXT.md
-│       ├── ARCHITECTURE.md
-│       ├── DECISIONS.md             ADR-0001 to ADR-0021
-│       ├── ROADMAP.md
-│       ├── PENDING_DECISIONS.md     Decisions pending per phase
-│       ├── TESTING_STRATEGY.md
-│       ├── DELIVERY_PROCESS.md
-│       └── specs/
-│           ├── INDEX.md
-│           ├── TD-0001 ... TD-0012
-│           └── walking-skeleton-vehicle-financing.md
-├── apps/                            Deployable apps (post-scaffolding)
-│   ├── banker-portal/               React 19 + Vite
-│   ├── api-gateway/                 NestJS
-│   ├── identity-service/            NestJS
-│   ├── banker-service/              NestJS
-│   ├── institution-service/         NestJS (deferred)
-│   ├── product-catalog-service/     NestJS
-│   ├── customer-service/            NestJS
-│   ├── credit-simulation-service/   NestJS
-│   ├── offer-orchestrator-service/  NestJS
-│   ├── bank-adapter-vehicle-mock-a/ NestJS
-│   ├── bank-adapter-vehicle-mock-b/ NestJS
-│   └── offer-ranking-service/       NestJS
-└── libs/                            Shared code (post-scaffolding)
-    ├── domain-types/
-    ├── event-schemas/
-    ├── command-schemas/
-    ├── auth/
-    ├── correlation/
-    ├── logging/
-    └── testing/
+├── docs/inicial/01-prd.md ... docs/inicial/07-adicional.md   Product and architecture source documents
+├── CLAUDE.md                      Repository working rules
+├── apps/                          Deployable applications and E2E projects
+├── libs/                          Shared contracts and cross-cutting libraries
+├── docker/                        Shared Dockerfiles, init scripts, WireMock mappings
+├── docker-compose.yml             Local multi-service stack
+├── docs/claude/                   Architecture, ADRs, roadmap, delivery, specs
+├── .github/workflows/             CI and Docker image build workflows
+├── scripts/                       Local helper and seed scripts
+├── package.json                   npm scripts and dependencies
+└── nx.json                        Nx workspace configuration
 ```
 
-## 9. Working with Claude under SSD
+## Testing strategy and commands
 
-For non-trivial changes, the workflow is:
-
-1. Read source documents and existing specs.
-2. Verify or create a spec under `docs/claude/specs/`.
-3. Map RF traceability where applicable.
-4. Identify scope, non-goals, constraints, risks, validation, and open questions.
-5. Stop for approval before risky implementation.
-6. Implement only within approved scope.
-7. Validate against the spec.
-8. Update PENDING_DECISIONS as decisions are made or new questions emerge.
-
-Specs use the `TD-NNNN` ID convention for technical-design specs. ADRs use `ADR-NNNN` in `docs/claude/DECISIONS.md`.
-
-## 10. Approval gates
-
-Explicit approval required before:
-
-- adding dependencies or selecting a concrete stack;
-- broad architecture changes;
-- deleting or renaming user-owned files;
-- changing auth, billing, schemas, public APIs, or deployment configuration;
-- proceeding when requirements or validation are unclear;
-- deviating from approved spec scope, non-goals, or acceptance criteria.
-
-## 11. Forbidden behaviors
-
-- Inventing commands, URLs, endpoints, credentials, or product facts.
-- Adding dependencies without justification and approval.
-- Implementing during spec-only work.
-- Refactoring unrelated files.
-- Logging or exposing PII.
-- Replacing the Kafka/RabbitMQ split without revisiting ADR-0002.
-- Sharing databases across services (ADR-0005).
-- Committing or pushing without explicit user request.
-
-## 12. Source documents
-
-| File | Purpose |
+| Check | Command |
 | --- | --- |
-| `1_PRD.md` | Consolidated PRD |
-| `2_VISAO_EXECUTIVA.md` | Executive vision and business model |
-| `3_VISAO_TECNICA.md` | Technical vision |
-| `4_REQUISITOS_FUNCIONAIS.md` | RF01-RF14 |
-| `5_ARQUITEURA_REFERENCIA.md` | Reference architecture |
-| `6_DIAGRAMA_TEXTUAL.md` | Textual flow diagram |
-| `7_ADICIONAL.md` | Conceptual and architectural notes |
-| `CLAUDE.md` | Project conventions for AI tooling |
+| Format | `npm run format:check` |
+| Lint | `npm run lint` |
+| Unit/component tests | `npm run test` |
+| Build | `npm run build` |
+| Affected CI-style checks | `npx nx affected -t lint/test/build` variants from CI |
+| Frontend E2E | Playwright projects exist; confirm exact target with Nx before running. |
+
+Testing expectations include tenant isolation, PII masking, consent enforcement, outbox publication, event/command schema compatibility, adapter timeout/partial-result behavior, and correlation ID propagation.
+
+## CI/CD
+
+GitHub Actions workflows are present:
+
+| Workflow | Purpose |
+| --- | --- |
+| `.github/workflows/ci.yml` | On push/PR to `master` or `main`: install, format check, lint affected, test affected with coverage, build affected. |
+| `.github/workflows/docker-build.yml` | On PR path changes: detect changed apps and build per-app Docker images without pushing. |
+
+No production deployment workflow is evidenced in the repository.
+
+## Observability
+
+The local architecture and ADRs define a baseline of:
+
+- `/healthz` and `/readyz` service health/readiness where implemented;
+- `/metrics` Prometheus endpoint;
+- structured JSON logs;
+- correlation IDs across HTTP, services, queues, events, and logs;
+- PII redaction in logs and operational outputs.
+
+## Decisions and trade-offs
+
+| Decision | Rationale |
+| --- | --- |
+| Microservices by business domain | Preserves service ownership and independent evolution of the origination journey. |
+| Kafka + RabbitMQ split | Kafka stores domain facts and fan-out history; RabbitMQ handles operational commands with retry/DLQ semantics. |
+| Database-per-service ownership | Avoids shared-table coupling between services. |
+| One Bank Adapter per institution | Isolates partner protocols, credentials, payloads, and failures. |
+| Redis for orchestration state | Keeps temporary offer aggregation and timeout tracking low-latency and ephemeral. |
+| DynamoDB for flexible/high-volume records | Keeps semi-structured operational history out of ACID financial stores. |
+| Vehicle financing first | Reduces vertical complexity while proving the simulation-to-offers walking skeleton. |
+
+See `docs/claude/DECISIONS.md` for ADR details and open decisions.

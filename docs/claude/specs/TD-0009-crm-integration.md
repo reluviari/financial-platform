@@ -16,7 +16,7 @@ decision_refs:
 related_files:
   - docs/claude/specs/TD-0005-proposal-service.md
   - docs/claude/specs/TD-0006-contract-service.md
-  - 4_REQUISITOS_FUNCIONAIS.md
+  - docs/inicial/04-requisitos-funcionais.md
 ---
 
 # TD-0009: CRM Integration Service

@@ -14,7 +14,7 @@ related_specs:
   - docs/claude/specs/credit-offer-orchestration-technical-design.md
   - docs/claude/specs/TD-0004-foundation-services.md
 related_files:
-  - 4_REQUISITOS_FUNCIONAIS.md
+  - docs/inicial/04-requisitos-funcionais.md
   - docs/claude/ARCHITECTURE.md
   - docs/claude/DECISIONS.md
   - docs/claude/ROADMAP.md
@@ -38,7 +38,7 @@ The marketplace is a B2B2C credit origination platform where bankers use a singl
 
 Source evidence:
 
-- `4_REQUISITOS_FUNCIONAIS.md` defines RF04 for customer selection/registration, RF05 for capturing credit simulation intent, RF06 for automatic offer consultation, and RF07 for offer ranking.
+- `docs/inicial/04-requisitos-funcionais.md` defines RF04 for customer selection/registration, RF05 for capturing credit simulation intent, RF06 for automatic offer consultation, and RF07 for offer ranking.
 - `docs/claude/specs/credit-offer-orchestration-technical-design.md` defines the event/command design for simulation, orchestration, adapters, and ranking.
 - `docs/claude/specs/walking-skeleton-vehicle-financing.md` identifies vehicle financing as the first vertical and defines the walking-skeleton scope.
 - `docs/claude/ARCHITECTURE.md` preserves the domain boundaries: API Gateway, Identity, Customer, Credit Simulation, Offer Orchestrator, Bank Adapters, and Offer Ranking.

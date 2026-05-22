@@ -128,7 +128,7 @@ These items are intentionally not yet specified. They require their own approved
 
 ## Source-of-truth links
 
-- Functional requirements: `4_REQUISITOS_FUNCIONAIS.md`
+- Functional requirements: `docs/inicial/04-requisitos-funcionais.md`
 - Architecture: `docs/claude/ARCHITECTURE.md`
 - Decisions (ADRs): `docs/claude/DECISIONS.md`
 - Spec index: `docs/claude/specs/INDEX.md`

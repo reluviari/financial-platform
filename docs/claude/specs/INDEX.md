@@ -9,7 +9,7 @@ This index lists every technical-design spec under `docs/claude/specs/` and link
 | Spec ID | `TD-NNNN` for technical-design specs |
 | Status | `draft` (specified but not approved), `approved` (ready for implementation), `validated` (implementation complete), `deferred`, `superseded` |
 | Phase | Roadmap phase (1 through 6) |
-| RF refs | Functional requirements from `4_REQUISITOS_FUNCIONAIS.md` |
+| RF refs | Functional requirements from `docs/inicial/04-requisitos-funcionais.md` |
 
 ## Active specs
 

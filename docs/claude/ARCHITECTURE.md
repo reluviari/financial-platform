@@ -8,7 +8,7 @@ Implementation scaffolding is present. The repository contains an Nx + TypeScrip
 
 The following stack decisions are formalized in `docs/claude/DECISIONS.md` (ADR-0006 through ADR-0017 and later ADRs) and implemented in repository scaffolding such as `package.json`, `nx.json`, `apps/`, `libs/`, `docker-compose.yml`, and `.github/workflows/`.
 
-Reference implementation used as frontend/monorepo baseline: [reluviari/teddy-open-finance-challenge](https://github.com/reluviari/teddy-open-finance-challenge). Current repository evidence uses Nx 22.7.2, React 19 + Vite, NestJS 11, TypeORM, PostgreSQL 16, Docker Compose, Prometheus metrics, structured JSON logs, and GitHub Actions CI.
+Reference implementation used as frontend/monorepo baseline: ACME Open Finance Challenge. Current repository evidence uses Nx 22.7.2, React 19 + Vite, NestJS 11, TypeORM, PostgreSQL 16, Docker Compose, Prometheus metrics, structured JSON logs, and GitHub Actions CI.
 
 | Layer | Confirmed choice | ADR |
 | --- | --- | --- |
