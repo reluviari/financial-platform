@@ -8,14 +8,14 @@ Goal: stand up the monorepo, infrastructure, and a minimal end-to-end vehicle fi
 
 | Item | Spec | ADRs | Status |
 | --- | --- | --- | --- |
-| Nx monorepo with React+Vite, NestJS, PostgreSQL, DynamoDB, Redis, Docker Compose | TD-0002 | ADR-0006, 0007, 0008, 0009, 0010, 0011, 0012, 0013, 0014, 0015, 0016, 0017 | In Progress (scaffold complete; integration wiring pending Phase 1) |
-| Walking skeleton for vehicle financing | TD-0003 | ADR-0018 | In Progress (apps + libs + Docker Compose generated; simulation→offer end-to-end wiring pending) |
+| Nx monorepo with React+Vite, NestJS, PostgreSQL, DynamoDB, Redis, Docker Compose | TD-0002 | ADR-0006, 0007, 0008, 0009, 0010, 0011, 0012, 0013, 0014, 0015, 0016, 0017 | In Progress (scaffold complete; local `compose:up` + seed documented) |
+| Walking skeleton for vehicle financing | TD-0003 | ADR-0018 | In Progress (portal login + simulation→ranked offers via gateway; Kafka consumer/RabbitMQ path pending) |
 
 Scaffold delivered on 2026-05-21:
 
 - Nx 22 workspace with `apps/` and `libs/`, `tsconfig.base.json` path aliases (`@platform/*`), and root `eslint.config.cjs` (flat config) + `.prettierrc`.
 - 7 libraries: `domain-types`, `event-schemas`, `command-schemas`, `auth`, `correlation`, `logging`, `testing` (each with unit tests passing).
-- 10 NestJS apps wired with `nestjs-pino`, correlation middleware, `/healthz`, `/readyz`, `/metrics` (Prometheus): `api-gateway`, `identity-service`, `banker-service`, `product-catalog-service`, `customer-service`, `credit-simulation-service`, `offer-orchestrator-service`, `bank-adapter-vehicle-mock-a`, `bank-adapter-vehicle-mock-b`, `offer-ranking-service`. `institution-service` deferred per TD-0003.
+- 12 NestJS apps wired with `nestjs-pino`, correlation middleware, `/healthz`, `/readyz`, `/metrics` (Prometheus): `api-gateway`, `identity-service`, `banker-service`, `institution-service`, `product-catalog-service`, `customer-service`, `credit-simulation-service`, `offer-orchestrator-service`, `bank-adapter-vehicle-mock-a`, `bank-adapter-vehicle-mock-b`, `offer-ranking-service`. (`institution-service` was out of TD-0003 walking-skeleton scope; delivered in Phase 1 per TD-0004.)
 - 1 React + Vite + Tailwind frontend `banker-portal` with Playwright e2e setup.
 - `docker-compose.yml` covering PostgreSQL 16 (one DB per service via init script), Redis 7, DynamoDB Local, Zookeeper + Kafka 7.6.1, RabbitMQ 3.13 with management UI, two WireMock 3.9.1 instances for vehicle mocks, all NestJS apps, and the React portal behind Nginx.
 - Multi-stage `docker/Dockerfile.nest` and `docker/Dockerfile.vite` shared across apps.
@@ -46,12 +46,12 @@ Goal: persist and govern the core operational entities: banker, institution, pro
 | Institution Service | TD-0004 | RF02 | In Progress (register/list, vault ref, unit tests) |
 | Product Catalog Service | TD-0004 | RF03 | In Progress (products, available-for-banker, unit tests) |
 | Customer Service | TD-0004 | RF04 | In Progress (tenant isolation, unit tests) |
-| Outbox integration test | TD-0004 | AC-08 | Done (`libs/outbox` sqlite integration spec) |
+| Outbox integration test | TD-0004 | AC-08 | Done (`libs/outbox` in-memory integration spec) |
 | API Gateway proxy | TD-0003 | — | Done (foundation + auth + simulations + rankings) |
 
 Phase 1 decisions resolved (ADR-0022–0025): env-based credentials in MVP; plans free/basic/premium; certs CPA-10/AAI/CRECI; CET deferred; outbox cleanup 7d/1000 rows.
 
-Shared libs added: `persistence`, `outbox` (Kafka relay + cleanup), `pii`. Seed script: `scripts/seed-phase1.ts`.
+Shared libs added: `persistence`, `outbox` (Kafka relay + cleanup), `pii`. Seed script: `scripts/seed-phase1.ts` (`npm run seed:portal`). Local stack: `npm run compose:build` then `npm run compose:up`.
 
 ## Phase 2 — Simulation and offers
 
@@ -59,9 +59,9 @@ Goal: deliver the parallel multi-bank simulation and offer flow.
 
 | Item | Spec | RF | Status |
 | --- | --- | --- | --- |
-| Credit Simulation Service | TD-0001 | RF05 | Specified |
-| Offer Orchestrator Service | TD-0001 | RF06 | Specified |
-| Bank Adapter pattern | TD-0001 | RF06 | Specified |
+| Credit Simulation Service | TD-0001 | RF05 | In Progress (POST `/api/v1/simulations`, outbox, orchestrator trigger) |
+| Offer Orchestrator Service | TD-0001 | RF06 | In Progress (parallel adapters, Redis, timeout; HTTP trigger for local E2E) |
+| Bank Adapter pattern | TD-0001 | RF06 | In Progress (vehicle mock A/B + WireMock) |
 
 ## Phase 3 — Ranking and proposal
 
@@ -69,7 +69,7 @@ Goal: rank received offers and convert chosen offers into formal proposals.
 
 | Item | Spec | RF | Status |
 | --- | --- | --- | --- |
-| Offer Ranking Service | TD-0001 | RF07 | Specified |
+| Offer Ranking Service | TD-0001 | RF07 | In Progress (ingest + GET rankings; lowest rate in walking skeleton) |
 | Proposal Service | TD-0005 | RF08 | Specified |
 
 ## Phase 4 — Contract, commission, billing
@@ -140,3 +140,4 @@ These items are intentionally not yet specified. They require their own approved
 
 - 2026-05-21: Created roadmap mapping all six phases to specs TD-0001 through TD-0012 and the walking skeleton TD-0003.
 - 2026-05-21: Phase 0 scaffold delivered (Nx workspace + 10 NestJS apps + React portal + 7 libs + Docker Compose + CI/CD assets). Status moved from `Specified` to `In Progress`. Open decisions resolved via defaults documented in `PENDING_DECISIONS.md`.
+- 2026-05-22: Aligned roadmap with implementation: `institution-service` in Phase 1; Phase 2/3 simulation/ranking services marked In Progress; local workflow `compose:build` + `compose:up` + `seed:portal`.

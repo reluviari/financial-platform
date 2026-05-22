@@ -85,8 +85,8 @@ Local ports are defined in `.env.example`. Safe local seed credentials are also 
 | `npm run format:check` | Check formatting without writing. |
 | `npm run seed:phase1` | Seed Phase 1 local development data. |
 | `npm run seed:portal` | Alias for Phase 1 portal seed. |
-| `npm run compose:up` | Start the local stack through `scripts/compose-up.sh`. |
-| `npm run compose:build` | Build/start the local stack through `scripts/compose-build.sh`. |
+| `npm run compose:up` | Start the full local stack without rebuild (~1–3 min; `scripts/compose-up.sh`). |
+| `npm run compose:build` | Rebuild Docker images for all app services (first time or after code changes; `scripts/compose-build.sh`). |
 | `npm run dev:portal` | Serve the banker portal through Nx. |
 
 CI uses affected checks from `.github/workflows/ci.yml`:

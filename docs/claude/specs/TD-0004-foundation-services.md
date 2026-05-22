@@ -149,7 +149,7 @@ Operations:
 | Area | Impact |
 | --- | --- |
 | `apps/banker-service/` | Full implementation per RF01 |
-| `apps/institution-service/` | Full implementation per RF02 (deferred from walking skeleton) |
+| `apps/institution-service/` | Full implementation per RF02 (Phase 1; outside TD-0003 walking-skeleton scope) |
 | `apps/product-catalog-service/` | Full implementation per RF03 |
 | `apps/customer-service/` | Full implementation per RF04 |
 | `libs/domain-types/` | Banker, Institution, Product, Customer interfaces |

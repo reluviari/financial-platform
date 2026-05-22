@@ -89,9 +89,10 @@ Mocks:
 
 ### Apps explicitly deferred
 
+`apps/institution-service/` is implemented under Phase 1 (TD-0004), not TD-0003 walking-skeleton scope.
+
 Deferred to later sprints with their own approved specs:
 
-- `apps/institution-service/` (deferred until real partner onboarding exists)
 - `apps/proposal-service/`
 - `apps/contract-service/`
 - `apps/commission-service/`
