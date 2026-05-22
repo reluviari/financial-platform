@@ -1,244 +1,217 @@
 # Marketplace de Originação de Crédito B2B2C
 
-## 1. Project summary
+A B2B2C credit origination marketplace that connects bankers/originators, financial institutions, and end customers through a single digital journey for simulation, offer comparison, proposal flow, and future contract/commission operations.
 
-This repository documents a planned B2B2C credit origination marketplace, framed as Credit-as-a-Service / Financial Distribution-as-a-Service. The product is designed as a single digital origination flow connecting:
+## Market context and value proposition
 
-| Actor | Role |
+The platform is positioned as Credit-as-a-Service / Financial Distribution-as-a-Service.
+
+| Audience | Value |
 | --- | --- |
-| Financial institutions | Provide credit and financial products through secure partner integrations. |
-| Bankers/originators | Simulate, compare, propose, contract, and track products for their customer base. |
-| End customers | Borrow credit or financial products through the banker journey. |
+| Bankers/originators | Replace fragmented bank portals with a single journey for product access, simulations, comparison, tracking, and commission visibility. |
+| Financial institutions | Distribute credit products through qualified originators without exposing legacy-system complexity. |
+| End customers | Receive a faster, more transparent borrowing experience through their banker. |
+| Platform owner | Monetize through SaaS subscriptions, commissions per closed contract, and operational intelligence. |
 
-The current repository contains product and architecture planning documents only. No application source code, runtime stack, build scripts, tests, CI/CD, or deployment configuration have been added yet.
-
-## 2. Market context and value proposition
-
-The platform targets a fragmented credit origination workflow where bankers often need multiple portals, manual processes, and limited commission visibility. The proposed value is a unified financial distribution platform where bankers can compare offers across institutions, track proposals, and monetize through SaaS subscriptions and performance commissions.
-
-Value by audience:
-
-| Audience | Value proposition |
-| --- | --- |
-| Bankers | Autonomy, product variety, faster simulations/proposals, comparison tools, and commission visibility. |
-| Financial institutions | Qualified distribution at scale without exposing legacy complexity to the channel. |
-| End customers | More transparent, faster, digital borrowing experience. |
-| Platform owner | SaaS revenue, commission revenue, and accumulated operational intelligence. |
-
-MVP product verticals:
-
-| Vertical | Scope from planning docs / briefing |
-| --- | --- |
-| Vehicle financing | Vehicle and CPF/CNPJ-driven credit simulations; targeted at car dealers and specialized bankers. |
-| Real estate credit | PF/PJ credit with real estate guarantees; targeted at real estate agents and specialized brokers. |
-| Home equity | Credit backed by real estate collateral, with lower rates and longer terms. |
-| Consortium | Auto, real estate, and services consortium products. |
-| PF/PJ credit | Working capital, personal loans, and payroll-linked/consignado where applicable. |
-
-Product access is eligibility-based. Not all bankers have access to all products; access depends on profile, certifications, and specific commercial agreements.
-
-## 3. Personas and actors
-
-| Persona | Role and needs |
-| --- | --- |
-| Banker / originator | Primary user. Needs autonomy, product variety, and visibility into commission tracking. |
-| End customer | Borrower. Needs a transparent, quick, and digital experience to obtain credit. |
-| Financial institution | Supplier such as bank, fintech, or insurer. Needs high-quality lead distribution and secure integration. |
-| Internal commercial team | Manages growth, partnerships, commercial agreements, and contract performance. |
-| Backoffice / operations | Handles support, audits, and problem resolution. |
-| SRE / tech team | Ensures availability, security, performance, and observability. |
-
-## 4. Local architecture diagram
-
-The architecture is a planned event-driven microservices model. It has not been implemented in code yet.
+## Local architecture
 
 ```mermaid
 graph TD
-    Banker((Banker / Originator)) -->|Simulates credit| Gateway[API Gateway / Identity]
-    Customer((End Customer)) -.->|Gives consent| OpenFinance[Open Finance Consent Service]
+    Portal[banker-portal React + Vite] --> Gateway[api-gateway NestJS]
 
-    Gateway --> BankerSvc[Banker Service]
-    Gateway --> InstitutionSvc[Financial Institution Service]
-    Gateway --> CatalogSvc[Product Catalog Service]
-    Gateway --> SimulationSvc[Credit Simulation Service]
+    Gateway --> Identity[identity-service]
+    Gateway --> Banker[banker-service]
+    Gateway --> Institution[institution-service]
+    Gateway --> Catalog[product-catalog-service]
+    Gateway --> Customer[customer-service]
+    Gateway --> Simulation[credit-simulation-service]
+    Gateway --> Ranking[offer-ranking-service]
 
-    SimulationSvc -->|CreditSimulationCreated| Kafka[(Kafka domain events)]
-    Kafka --> Orchestrator[Offer Orchestrator Service]
-    Orchestrator -->|RequestBankOffer| Rabbit[(RabbitMQ work queues)]
-    Rabbit --> AdapterA[Bank Adapter A]
-    Rabbit --> AdapterB[Bank Adapter B]
-    Rabbit --> AdapterC[Bank Adapter C]
+    Simulation --> Orchestrator[offer-orchestrator-service]
+    Orchestrator --> AdapterA[bank-adapter-vehicle-mock-a]
+    Orchestrator --> AdapterB[bank-adapter-vehicle-mock-b]
+    AdapterA --> WireMockA[WireMock vehicle A]
+    AdapterB --> WireMockB[WireMock vehicle B]
+    Orchestrator --> Redis[(Redis)]
+    Ranking --> Redis
 
-    AdapterA -->|OfferReceived| Kafka
-    AdapterB -->|OfferReceived| Kafka
-    AdapterC -->|OfferReceived| Kafka
-    Kafka --> Ranking[Offer Ranking Service]
-    Ranking --> Proposal[Proposal Service]
-    Proposal --> Contract[Contract Service]
-    Contract --> Commission[Commission Service]
-    Contract --> Billing[Billing / Subscription Service]
-    Contract --> CRM[CRM Integration Service]
-    Contract --> Notifications[Notification Service]
-    Contract --> BI[BI / Analytics Service]
-    Kafka -.-> Audit[Audit & Compliance Service]
+    Identity --> Postgres[(PostgreSQL)]
+    Banker --> Postgres
+    Institution --> Postgres
+    Catalog --> Postgres
+    Customer --> Postgres
+    Simulation --> Postgres
+
+    Simulation -. domain events .-> Kafka[(Kafka)]
+    Orchestrator -. commands .-> RabbitMQ[(RabbitMQ)]
+    Kafka -. future consumers .-> CRM[CRM / BI / Notifications / Audit]
+    Dynamo[(DynamoDB Local)] -. flexible stores .-> CRM
 ```
 
-## 5. Prerequisites
+## Prerequisites
 
-No local runtime prerequisites are evidenced yet because no application stack or package manifests exist.
-
-Before implementation begins, add and document the selected stack, package manager, runtime versions, and local infrastructure requirements.
-
-## 6. How to run locally
-
-Not available yet. This repository is documentation-only at this stage.
-
-## 7. Available scripts or commands
-
-No scripts or commands are currently defined.
-
-| Category | Current status |
+| Tool | Evidence |
 | --- | --- |
-| Install dependencies | Not defined |
-| Run application | Not defined |
-| Test | Not defined |
-| Lint | Not defined |
-| Typecheck | Not defined |
-| Build | Not defined |
-| Docker/Compose | Not defined |
-| Deploy | Not defined |
+| Node.js >= 20 | `package.json` `engines.node`, `.nvmrc` |
+| npm | `package-lock.json`, npm workspaces in `package.json` |
+| Docker / Docker Compose | `docker-compose.yml`, `docker/` |
 
-## 8. Main functional scope
+## How to run locally
 
-The MVP requirements are tracked as RF01-RF14 in `4_REQUISITOS_FUNCIONAIS.md`.
+```bash
+cp .env.example .env
+npm install
+npm run compose:build
+npm run compose:up
+npm run seed:portal
+```
 
-| Area | Requirements |
+For portal-only development:
+
+```bash
+npm run dev:portal
+```
+
+Local ports are defined in `.env.example`. Safe local seed credentials are also documented there and are marked local-development only.
+
+## Available scripts
+
+| Command | Purpose |
 | --- | --- |
-| Management and catalog | RF01 Banker management, RF02 financial institution management, RF03 product catalog |
-| Credit journey | RF04 customer management, RF05 credit simulation, RF06 offer consultation, RF07 offer ranking, RF08 proposal creation, RF09 contracting |
-| Financial operations | RF10 commissions, RF11 SaaS subscription management |
-| Integrations and intelligence | RF12 CRM integration, RF13 notifications, RF14 BI export |
+| `npm run lint` | Run Nx lint targets across projects. |
+| `npm run test` | Run Nx test targets across projects. |
+| `npm run build` | Run Nx build targets across projects. |
+| `npm run format` | Apply Nx/Prettier formatting. |
+| `npm run format:check` | Check formatting without writing. |
+| `npm run seed:phase1` | Seed Phase 1 local development data. |
+| `npm run seed:portal` | Alias for Phase 1 portal seed. |
+| `npm run compose:up` | Start the local stack through `scripts/compose-up.sh`. |
+| `npm run compose:build` | Build/start the local stack through `scripts/compose-build.sh`. |
+| `npm run dev:portal` | Serve the banker portal through Nx. |
 
-Key feature groups from the briefing:
+CI uses affected checks from `.github/workflows/ci.yml`:
 
-- Management modules for banker onboarding/plans and financial institution credentials/product rules.
-- Multi-institution simulations with offer ranking by interest rate, CET, or banker commission.
-- Digital proposal-to-contract flow integrated with external bank APIs.
-- Real-time commission dashboards and automated monthly SaaS billing for bankers.
-- Asynchronous CRM synchronization, SMS notifications for internal teams, and BI feeds refreshed every 30 minutes.
+```bash
+npx nx format:check
+npx nx affected -t lint --parallel=3
+npx nx affected -t test --parallel=3 --ci --code-coverage
+npx nx affected -t build --parallel=3
+```
 
-## 9. API endpoints
+## Main functional scope
 
-No API endpoints are implemented or documented as concrete contracts yet.
+| Requirement | Capability | Current phase/spec |
+| --- | --- | --- |
+| RF01 | Banker management | TD-0004 |
+| RF02 | Financial institution management | TD-0004 |
+| RF03 | Product catalog | TD-0004 |
+| RF04 | End customer management | TD-0004 |
+| RF05 | Credit simulation | TD-0001 / walking skeleton |
+| RF06 | Offer lookup | TD-0001 / walking skeleton |
+| RF07 | Offer ranking | TD-0001 / walking skeleton |
+| RF08 | Proposal creation | TD-0005 |
+| RF09 | Contract completion | TD-0006 |
+| RF10 | Commission engine | TD-0007 |
+| RF11 | SaaS billing/subscription | TD-0008 |
+| RF12 | CRM integration | TD-0009 |
+| RF13 | SMS and WhatsApp notification | TD-0010 |
+| RF14 | BI/Analytics | TD-0011 |
+| Open Finance | Consent and profile enrichment | TD-0012 |
 
-## 10. Technology stack
+## API endpoints
 
-No concrete application stack is evidenced by repository files. The documents define architectural technology choices, not implemented package dependencies.
+Repository documentation currently identifies these local walking-skeleton routes. Verify current controllers before relying on the full contract.
 
-| Area | Planned or documented direction |
-| --- | --- |
-| Architecture style | Event-driven microservices |
-| Domain events | Kafka |
-| Operational commands/work queues | RabbitMQ |
-| Strong consistency storage | PostgreSQL/SQL, especially identity, permissions, proposals, contracts, commissions, billing, and access trails |
-| Temporary orchestration state | Redis |
-| Flexible/semi-structured data | MongoDB/NoSQL may be appropriate for enriched profiles or adapter-side flexible data |
-| High-volume artifacts | S3/object storage may be appropriate for documents, audit artifacts, raw payload archives, or log artifacts |
-| User/system auth | OAuth2/OIDC, MFA for human users |
-| B2B/service-to-partner security | API keys and/or mTLS where applicable |
-| Observability | Correlation ID, structured JSON logs, tracing expectations |
-| Compliance | LGPD, auditability, explicit Open Finance consent, encryption of sensitive data, no PII in logs |
+| Service | Endpoint | Purpose |
+| --- | --- | --- |
+| API Gateway | Proxy routes under `/api/v1/*` | Entry point for auth, foundation services, simulations, and rankings. |
+| Identity Service | `POST /api/v1/auth/login` | JWT skeleton login for local flow. |
+| Credit Simulation Service | `POST /api/v1/simulations` | Create a vehicle simulation and trigger offer orchestration. |
+| Offer Orchestrator Service | `POST /api/v1/orchestrations` | Run parallel adapter calls with timeout and Redis state. |
+| Bank Adapter Vehicle Mock A/B | `POST /api/v1/offers/request` | Normalize offers from WireMock-backed partner mocks. |
+| Offer Ranking Service | `GET /api/v1/rankings/:simulationId` | Read ranked offers for a simulation. |
+| Health endpoints | `/healthz`, `/readyz`, `/metrics` | Service health/readiness/Prometheus baseline where implemented. |
 
-## 11. Folder structure
+## Technology stack
+
+| Layer | Technology | Evidence |
+| --- | --- | --- |
+| Monorepo | Nx 22 | `package.json`, `nx.json` |
+| Language | TypeScript | `tsconfig.base.json`, app/lib configs |
+| Backend | NestJS 11 | `@nestjs/*` dependencies, apps under `apps/*-service` |
+| Frontend | React 19 + Vite | `react`, `vite`, `@nx/vite`, `apps/banker-portal` |
+| SQL | PostgreSQL 16 | `docker-compose.yml`, ADRs |
+| ORM | TypeORM | `typeorm`, `@nestjs/typeorm` dependencies |
+| Cache/orchestration state | Redis 7 | `docker-compose.yml`, ADRs |
+| Domain events | Kafka + Zookeeper | `docker-compose.yml`, ADRs |
+| Operational commands | RabbitMQ | `docker-compose.yml`, ADRs |
+| NoSQL local | DynamoDB Local | `docker-compose.yml`, `.env.example` |
+| Bank mocks | WireMock | `docker-compose.yml`, `docker/wiremock/` |
+| Logging/metrics | Pino + Prometheus client | `nestjs-pino`, `pino`, `prom-client` dependencies |
+| Testing | Jest, Vitest, Playwright, Testing Library | `package.json`, project configs |
+| CI | GitHub Actions | `.github/workflows/ci.yml`, `.github/workflows/docker-build.yml` |
+
+## Folder structure
 
 ```txt
 .
-├── 1_PRD.md
-├── 2_VISAO_EXECUTIVA.md
-├── 3_VISAO_TECNICA.md
-├── 4_REQUISITOS_FUNCIONAIS.md
-├── 5_ARQUITEURA_REFERENCIA.md
-├── 6_DIAGRAMA_TEXTUAL.md
-├── 7_ADICIONAL.md
-├── CLAUDE.md
-├── README_SUGGESTED_CLAUDE.md
-├── .claude/
-│   ├── agents/
-│   ├── commands/
-│   ├── skills/
-│   └── workflows/
-└── docs/
-    └── claude/
-        ├── PROJECT_CONTEXT.md
-        ├── ARCHITECTURE.md
-        ├── DECISIONS.md
-        ├── TESTING_STRATEGY.md
-        ├── DELIVERY_PROCESS.md
-        └── specs/
+├── 1_PRD.md ... 7_ADICIONAL.md   Product and architecture source documents
+├── CLAUDE.md                      Repository working rules
+├── apps/                          Deployable applications and E2E projects
+├── libs/                          Shared contracts and cross-cutting libraries
+├── docker/                        Shared Dockerfiles, init scripts, WireMock mappings
+├── docker-compose.yml             Local multi-service stack
+├── docs/claude/                   Architecture, ADRs, roadmap, delivery, specs
+├── .github/workflows/             CI and Docker image build workflows
+├── scripts/                       Local helper and seed scripts
+├── package.json                   npm scripts and dependencies
+└── nx.json                        Nx workspace configuration
 ```
 
-## 12. Testing strategy and commands
+## Testing strategy and commands
 
-No automated tests exist yet because there is no application code.
-
-Planned quality expectations from the documents:
-
-| Quality area | Expectation |
+| Check | Command |
 | --- | --- |
-| Coverage | Target above 80% once code exists |
-| Performance | Internal APIs below 200ms; offers displayed in roughly 2 seconds; monitor P95 latency |
-| Availability | 99.9% target |
-| Resilience | Timeouts, retries, DLQs, asynchronous side effects |
-| Traceability | Correlation ID across services, queues, events, and logs |
-| Compliance | LGPD, audit trail, encryption of sensitive data, no PII in logs, consent enforcement |
+| Format | `npm run format:check` |
+| Lint | `npm run lint` |
+| Unit/component tests | `npm run test` |
+| Build | `npm run build` |
+| Affected CI-style checks | `npx nx affected -t lint/test/build` variants from CI |
+| Frontend E2E | Playwright projects exist; confirm exact target with Nx before running. |
 
-## 13. CI/CD
+Testing expectations include tenant isolation, PII masking, consent enforcement, outbox publication, event/command schema compatibility, adapter timeout/partial-result behavior, and correlation ID propagation.
 
-No CI/CD configuration is present.
+## CI/CD
 
-## 14. Observability
+GitHub Actions workflows are present:
 
-The planned observability model requires:
+| Workflow | Purpose |
+| --- | --- |
+| `.github/workflows/ci.yml` | On push/PR to `master` or `main`: install, format check, lint affected, test affected with coverage, build affected. |
+| `.github/workflows/docker-build.yml` | On PR path changes: detect changed apps and build per-app Docker images without pushing. |
 
-- correlation IDs across HTTP, services, queues, Kafka events, and logs;
+No production deployment workflow is evidenced in the repository.
+
+## Observability
+
+The local architecture and ADRs define a baseline of:
+
+- `/healthz` and `/readyz` service health/readiness where implemented;
+- `/metrics` Prometheus endpoint;
 - structured JSON logs;
-- traceability from simulation through offer orchestration, proposal, contract, commissions, BI/CRM, notifications, and audit;
-- dashboards for technical and executive metrics once implementation exists;
-- monitoring of API uptime, bank integration error rate, P95 latency, timeout rate, retry/DLQ rate, and partial-result rate.
+- correlation IDs across HTTP, services, queues, events, and logs;
+- PII redaction in logs and operational outputs.
 
-## 15. Decisions and trade-offs
+## Decisions and trade-offs
 
-| Decision | Rationale from planning docs / briefing |
+| Decision | Rationale |
 | --- | --- |
-| Event-driven microservices | Supports scale, resilience, and domain-oriented service ownership. |
-| Kafka for domain events | Preserves historical facts and supports audit, BI, CRM, and fan-out consumers. |
-| RabbitMQ for commands | Supports operational work queues, retries, and DLQs for external interactions. |
-| Bank Adapter per institution | Isolates partner payloads, auth, protocols, SLAs, raw responses, and failures. |
-| Parallel bank offer lookup with timeout | Avoids blocking bankers on slow or unavailable institutions. |
-| Transactional Outbox | Prevents inconsistencies between database writes and Kafka event publication. |
-| Database per service | Avoids persistence coupling across service boundaries. |
-| Polyglot persistence | Uses SQL for financial consistency and NoSQL/object storage for flexible or high-volume data. |
-| Explicit Open Finance consent | Supports LGPD-aligned customer data sharing. |
-| Product eligibility by banker profile | Prevents assuming every banker can access every product. |
+| Microservices by business domain | Preserves service ownership and independent evolution of the origination journey. |
+| Kafka + RabbitMQ split | Kafka stores domain facts and fan-out history; RabbitMQ handles operational commands with retry/DLQ semantics. |
+| Database-per-service ownership | Avoids shared-table coupling between services. |
+| One Bank Adapter per institution | Isolates partner protocols, credentials, payloads, and failures. |
+| Redis for orchestration state | Keeps temporary offer aggregation and timeout tracking low-latency and ephemeral. |
+| DynamoDB for flexible/high-volume records | Keeps semi-structured operational history out of ACID financial stores. |
+| Vehicle financing first | Reduces vertical complexity while proving the simulation-to-offers walking skeleton. |
 
-## 16. Market insights and competitive references
-
-These are strategic references from the briefing, not implemented features:
-
-| Reference | Insight |
-| --- | --- |
-| Teddy Open Finance | Positions credit origination as a bridge over legacy barriers and has reported large-scale origination. |
-| Franq | Focuses on independent/personal bankers, a broad digital product store, and monthly subscription pricing. |
-| Creditas | Operates a collateralized credit ecosystem with partner portal and training/academy concepts. |
-| PicPay/BX Blue | Highlights strategic movement toward guaranteed/payroll-linked credit. |
-| Grafeno | Benchmarks white-label financial platform positioning. |
-
-## 17. Future recommendations
-
-These are recommendations for when implementation starts, not current repository facts:
-
-- Select and document the concrete application stack before adding code.
-- Add executable commands for install, run, test, lint, typecheck, and build.
-- Define service-level API contracts and event schemas with RF traceability.
-- Add ADRs for stack choice, event schema governance, tenancy model, product eligibility, and adapter strategy.
-- Add CI checks once the first package manifest or build system exists.
+See `docs/claude/DECISIONS.md` for ADR details and open decisions.

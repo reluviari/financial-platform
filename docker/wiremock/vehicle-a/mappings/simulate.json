@@ -1,0 +1,29 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/v1/vehicle/simulate"
+  },
+  "response": {
+    "status": 200,
+    "fixedDelayMilliseconds": 350,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "institutionId": "vehicle-mock-a",
+      "institutionName": "BancoVeicA",
+      "offers": [
+        {
+          "offerId": "a-{{randomValue length=8 type='ALPHANUMERIC'}}",
+          "ratePercent": 1.49,
+          "cetPercent": 1.71,
+          "termMonths": 48,
+          "monthlyPaymentAmount": 1520.5,
+          "bankerCommissionPercent": 1.25,
+          "expiresAt": "{{now offset='1 hours'}}"
+        }
+      ]
+    },
+    "transformers": ["response-template"]
+  }
+}

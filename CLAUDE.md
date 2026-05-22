@@ -4,7 +4,7 @@ This file defines how Claude Code/OpenClaude should work in this repository.
 
 ## Repository state
 
-This repository is currently a documentation and planning repository for a B2B2C credit origination marketplace. There is no application source code, package manifest, README, CI workflow, Docker configuration, or concrete runtime stack yet. Do not invent build, lint, test, typecheck, run, deploy, URLs, credentials, infrastructure, or product behavior until evidence is added.
+This repository contains a B2B2C credit origination marketplace, framed as Credit-as-a-Service / Financial Distribution-as-a-Service. It has moved beyond documentation-only planning and now includes Phase 0 / Phase 1 scaffolding for an Nx + TypeScript workspace.
 
 Current source-of-truth documents:
 
@@ -15,18 +15,44 @@ Current source-of-truth documents:
 - `5_ARQUITEURA_REFERENCIA.md` — reference architecture and design patterns.
 - `6_DIAGRAMA_TEXTUAL.md` — textual architecture/flow diagram.
 - `7_ADICIONAL.md` — expanded conceptual and architectural notes.
+- `docs/claude/PROJECT_CONTEXT.md` — consolidated project context and RF traceability.
+- `docs/claude/ARCHITECTURE.md` — architecture, stack, service boundaries, and operational expectations.
+- `docs/claude/DECISIONS.md` — ADRs and open architecture decisions.
+- `docs/claude/ROADMAP.md` — phase roadmap and implementation status.
+- `docs/claude/specs/` — durable specs and reusable spec templates.
 
 Generated Claude Workflow Kit documentation must live under `docs/claude/`. Treat documents directly under the repository root or future user-owned `docs/` files as product documentation unless clearly kit-generated.
 
-## Commands
+## Detected stack and commands
 
-No build, lint, test, typecheck, local development, or deployment commands are defined yet. Before adding or running commands, inspect the repository for newly added manifests such as `package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, Docker/Compose files, Makefiles, or CI workflows.
+Evidence from `package.json`, `nx.json`, `.github/workflows/`, `docker-compose.yml`, `.env.example`, `apps/`, and `libs/` confirms:
 
-For documentation-only changes, there is currently no automated validation configured. Use file inspection and layout validation.
+- Node.js >= 20 with npm workspaces (`apps/*`, `libs/*`).
+- Nx 22 monorepo with TypeScript.
+- NestJS 11 backend services.
+- React 19 + Vite banker portal.
+- Jest, Vitest, Testing Library, and Playwright dependencies/configuration.
+- ESLint flat config and Prettier.
+- Docker Compose local stack with PostgreSQL 16, Redis 7, DynamoDB Local, Kafka + Zookeeper, RabbitMQ, WireMock, NestJS apps, and banker portal.
+- GitHub Actions CI for Nx affected format/lint/test/build and per-app Docker image build on path changes.
+
+Available npm scripts from `package.json`:
+
+- `npm run lint` — `nx run-many -t lint`.
+- `npm run test` — `nx run-many -t test`.
+- `npm run build` — `nx run-many -t build`.
+- `npm run format` — `nx format:write`.
+- `npm run format:check` — `nx format:check`.
+- `npm run seed:phase1` / `npm run seed:portal` — run `scripts/seed-phase1.ts`.
+- `npm run compose:up` — run `scripts/compose-up.sh`.
+- `npm run compose:build` — run `scripts/compose-build.sh`.
+- `npm run dev:portal` — `nx serve banker-portal`.
+
+Before running commands, prefer targeted Nx affected or project-specific checks when they are sufficient. Do not run Docker Compose, seed scripts, migrations, deployment, publishing, or external-service-affecting commands without considering side effects and getting approval when appropriate.
 
 ## Product context
 
-The target product is a marketplace/“esteira única” for credit origination. It connects three actors:
+The product is a marketplace/“esteira única” for credit origination. It connects three actors:
 
 - Financial institutions: banks, fintechs, and other product providers.
 - Bankers/originators: primary platform users who simulate, compare, and originate products for their customer base.
@@ -34,9 +60,20 @@ The target product is a marketplace/“esteira única” for credit origination.
 
 The MVP covers five financial product verticals: vehicle financing, real estate credit, home equity, consortium products, and PF/PJ credit. The business model combines SaaS subscription revenue from bankers with performance/commission revenue on closed contracts.
 
-Primary success metrics called out in the docs include simulation-to-proposal/contract conversion, time to contract, API latency under 200ms, offer display within roughly 2 seconds, 99.9% availability, and test coverage above 80% once code exists.
+Primary success metrics called out in the docs include simulation-to-proposal/contract conversion, time to contract, API latency under 200ms, offer display within roughly 2 seconds, 99.9% availability, and test coverage above 80% once the platform is mature enough for coverage enforcement.
 
 Functional requirements are identified as RF01-RF14 in `4_REQUISITOS_FUNCIONAIS.md`. Preserve traceability to these RF IDs in specs, implementation issues, code, tests, and reviews where practical.
+
+## Current implementation shape
+
+Current workspace evidence includes:
+
+- Deployable apps under `apps/`, including API Gateway, Identity, Banker, Institution, Product Catalog, Customer, Credit Simulation, Offer Orchestrator, Offer Ranking, two vehicle Bank Adapter mocks, banker portal, and E2E projects.
+- Shared libraries under `libs/`, including domain types, event schemas, command schemas, auth, correlation, logging, testing, persistence, outbox, and PII utilities.
+- Docker assets under `docker/` and `docker-compose.yml`.
+- GitHub Actions workflows under `.github/workflows/`.
+
+Treat this as scaffolded implementation still governed by specs and ADRs. Verify current behavior in code before making claims about runtime completeness.
 
 ## High-level architecture
 
@@ -46,6 +83,7 @@ Core service groups:
 
 - Identity & Access / API Gateway: authentication, authorization, token validation, MFA for human users, OAuth2/OIDC, and multi-tenant isolation.
 - Banker, Financial Institution, and Product Catalog services: manage originators, partner institutions, and financial product configuration.
+- Customer management/profile services: manage end-customer data and future consent-driven enrichment.
 - Credit Simulation Service: captures simulation intent and emits domain events.
 - Offer Orchestrator Service: coordinates parallel bank offer requests, tracks temporary orchestration state, applies timeouts, and avoids blocking the user on slow partners.
 - Bank Adapter services: one adapter per financial institution to isolate payloads, auth, protocols, SLAs, and partner-specific failures.
@@ -67,28 +105,30 @@ Do not replace the Kafka/RabbitMQ split with a single messaging abstraction with
 
 ## Data and persistence expectations
 
-The docs assume database-per-service ownership. Avoid designs where services share tables or reach directly into another service’s database.
+Use database-per-service ownership. Avoid designs where services share tables or reach directly into another service’s database.
 
-Persistence guidance from the architecture docs:
+Persistence guidance from the architecture docs and ADRs:
 
 - PostgreSQL/SQL for strongly consistent financial core data such as identity, permissions, contracts, commissions, billing, and other ACID-sensitive records.
 - Redis for temporary orchestration state, correlation between requests/responses, timeout management, and low-latency partial offer aggregation.
-- NoSQL/object storage may be appropriate for flexible or high-volume data such as enriched profiles, audit artifacts, and document/log storage.
+- DynamoDB for flexible or high-volume data such as enriched profiles, adapter response archives, notification delivery history, audit artifacts, and metadata where approved by specs.
+- Object storage may be appropriate for high-volume document or audit artifacts when a future spec confirms the need.
 
 ## Security, compliance, and tenancy
 
-Security is central to the product because it handles PII and financial data:
+Security is central because the product handles PII and financial data:
 
 - Enforce strict multi-tenant authorization: each banker can access only their own data and their own customers’ data.
 - Use least-privilege scopes such as `banker:read`, `simulation:write`, `proposal:create`, and `contract:sign` when designing authz.
-- Mask sensitive data in logs and outputs.
+- Mask sensitive data in logs, traces, events, DLQs, and command output.
 - Treat LGPD compliance, consent capture, and auditability as product requirements, not optional implementation details.
-- Use OAuth2/OIDC for user/system auth as appropriate and mTLS for secure B2B/service-to-partner communication.
+- Use OAuth2/OIDC for user/system auth as appropriate and mTLS or approved alternatives for secure B2B/service-to-partner communication.
 - Open Finance data usage must be driven by explicit customer consent through the Open Finance Consent Service.
+- Never persist raw partner credentials in service databases; use vault references or environment-backed development placeholders per ADRs.
 
 ## Observability and operations
 
-Every request/journey should carry a correlation ID across HTTP requests, service boundaries, queues, Kafka events, and structured JSON logs. Design new flows so SRE and operations can trace a simulation through offer orchestration, bank adapters, proposal creation, contract completion, commissions, notifications, and BI/CRM side effects.
+Every request/journey should carry a correlation ID across HTTP requests, service boundaries, queues, Kafka events, structured JSON logs, metrics, and traces where tracing exists. Design new flows so SRE and operations can trace a simulation through offer orchestration, bank adapters, proposal creation, contract completion, commissions, notifications, and BI/CRM side effects.
 
 Important operational design assumptions:
 
@@ -98,9 +138,9 @@ Important operational design assumptions:
 
 ## Architecture and design principles
 
-Current evidence is planning documentation only, so SOLID, Clean Architecture, coupling, cohesion, dependency direction, and layer boundaries cannot be verified in code yet.
+Current planning and scaffold evidence show intent toward bounded contexts, database-per-service ownership, partner adapter isolation, and shared infrastructure libraries. Continue verifying implementation against these principles as code matures.
 
-Future implementation should:
+Future and ongoing implementation should:
 
 - use bounded contexts/service boundaries mapped to business domains;
 - keep domain logic independent from infrastructure adapters;
@@ -108,7 +148,8 @@ Future implementation should:
 - isolate partner-specific protocols in Bank Adapter services;
 - keep operational integrations asynchronous unless the core journey truly depends on them;
 - keep dependency direction from interface/infrastructure toward application/domain contracts, not the reverse;
-- avoid shared database coupling and cross-service synchronous chains for support capabilities.
+- avoid shared database coupling and cross-service synchronous chains for support capabilities;
+- keep shared libraries focused on contracts and cross-cutting concerns, not hidden business workflows.
 
 ## Claude Workflow Kit asset contracts
 
@@ -138,11 +179,11 @@ Use `/spec` when requirements, acceptance criteria, constraints, or risks need t
 
 For non-trivial product, architecture, API, data, security, billing, or integration work:
 
-1. Consult relevant source documents and existing specs.
-2. Create or update a spec under `docs/claude/specs/`.
+1. Consult relevant source documents, ADRs, roadmap, current code, and existing specs.
+2. Create or update a spec under `docs/claude/specs/` when durable requirements or acceptance criteria are needed.
 3. Preserve traceability to RF IDs where practical.
 4. Define non-goals, risks, validation, and approval gates.
-5. Stop for approval before implementation.
+5. Stop for approval before implementation when scope, risk, or public contracts require it.
 
 Do not implement from an ambiguous, draft, or internally inconsistent spec unless the user explicitly authorizes exploratory work.
 
@@ -152,11 +193,11 @@ For any non-trivial task:
 
 1. Inspect relevant files before suggesting or editing.
 2. Identify project facts, assumptions, risks, and unknowns.
-3. Use `/spec` for durable requirements.
+3. Use `/spec` for durable requirements when needed.
 4. Plan scoped changes and list affected files.
 5. Stop for approval before broad, risky, destructive, or public-contract changes.
 6. Implement incrementally only after approval when approval is required.
-7. Run available checks; if none exist, state that clearly.
+7. Run available relevant checks; if none apply, state that clearly.
 8. Validate spec-driven work with `/validate-spec`.
 9. Review diffs for unrelated changes.
 10. Report concise summary, files changed, validation, risks, and next step.
@@ -180,7 +221,7 @@ Do not:
 Stop and ask before:
 
 - deleting files or overwriting user work;
-- running destructive, publishing, deployment, migration, or production-affecting commands;
+- running destructive, publishing, deployment, migration, production-affecting, or external-service commands;
 - changing architecture broadly;
 - adding major dependencies;
 - changing auth, billing, schemas, public API contracts, or deployment configuration;

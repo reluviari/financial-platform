@@ -1,0 +1,72 @@
+name: Docker build (per app, on path change)
+
+on:
+  pull_request:
+    branches: [master, main]
+    paths:
+      - "apps/**"
+      - "libs/**"
+      - "docker/**"
+      - "docker-compose.yml"
+      - "package.json"
+      - "package-lock.json"
+
+jobs:
+  detect:
+    name: Detect changed apps
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set.outputs.matrix }}
+      any: ${{ steps.set.outputs.any }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compute changed apps
+        id: set
+        shell: bash
+        run: |
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          HEAD_SHA="${{ github.sha }}"
+          CHANGED=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- apps/ | awk -F/ 'NF>=2 {print $2}' | sort -u)
+          if [ -z "$CHANGED" ]; then
+            echo "matrix={\"include\":[]}" >> "$GITHUB_OUTPUT"
+            echo "any=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          ITEMS=$(printf "%s\n" $CHANGED | awk '{ printf "{\"app\":\"%s\"},", $0 }' | sed 's/,$//')
+          echo "matrix={\"include\":[${ITEMS}]}" >> "$GITHUB_OUTPUT"
+          echo "any=true" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build image for ${{ matrix.app }}
+    needs: detect
+    if: needs.detect.outputs.any == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.detect.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Choose Dockerfile
+        id: dockerfile
+        run: |
+          if [ "${{ matrix.app }}" = "banker-portal" ]; then
+            echo "file=docker/Dockerfile.vite" >> "$GITHUB_OUTPUT"
+          else
+            echo "file=docker/Dockerfile.nest" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build image (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ steps.dockerfile.outputs.file }}
+          push: false
+          load: true
+          tags: financial-platform/${{ matrix.app }}:ci-${{ github.sha }}
+          build-args: |
+            APP_NAME=${{ matrix.app }}
+            NODE_VERSION=20

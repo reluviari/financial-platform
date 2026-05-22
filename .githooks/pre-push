@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Pre-push hook for the financial platform.
+# Runs format check, lint on affected projects, and unit tests on affected projects.
+# To install: `git config core.hooksPath .githooks` (or use `npm run prepare`).
+set -euo pipefail
+
+echo "[pre-push] format:check"
+npx nx format:check
+
+echo "[pre-push] lint (affected)"
+npx nx affected -t lint --parallel=3
+
+echo "[pre-push] test (affected)"
+npx nx affected -t test --parallel=3 --ci
+
+echo "[pre-push] passed"

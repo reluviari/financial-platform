@@ -1,0 +1,456 @@
+# Local development stack for the financial platform.
+# Brings up shared infrastructure, WireMock mocks, and all Phase 0 services.
+# Usage:
+#   cp .env.example .env
+#   docker compose up --build
+#
+# Notes:
+# - Postgres uses ONE container with one database per service (ADR P0-Q9 default).
+# - Kafka runs in Zookeeper mode (ADR-0016).
+# - Bank Adapter HTTP calls are mocked by WireMock (ADR-0017).
+# - DynamoDB Local replaces AWS DynamoDB for development (ADR-0010).
+
+x-nest-build: &nest-build
+  context: .
+  dockerfile: docker/Dockerfile.nest
+  args:
+    NODE_VERSION: "20"
+
+x-service-defaults: &service-defaults
+  restart: unless-stopped
+  env_file:
+    - .env
+  networks:
+    - platform
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    kafka:
+      condition: service_healthy
+    rabbitmq:
+      condition: service_healthy
+    dynamodb-local:
+      condition: service_started
+
+networks:
+  platform:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  redis-data:
+  kafka-data:
+  zookeeper-data:
+  rabbitmq-data:
+  dynamodb-data:
+
+services:
+  # ---------- Infrastructure ----------
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-platform}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-platform}
+      POSTGRES_DB: ${POSTGRES_ROOT_DB:-postgres}
+      POSTGRES_ROOT_DB: ${POSTGRES_ROOT_DB:-postgres}
+      POSTGRES_DB_IDENTITY: ${POSTGRES_DB_IDENTITY:-platform_identity}
+      POSTGRES_DB_BANKER: ${POSTGRES_DB_BANKER:-platform_banker}
+      POSTGRES_DB_INSTITUTION: ${POSTGRES_DB_INSTITUTION:-platform_institution}
+      POSTGRES_DB_CATALOG: ${POSTGRES_DB_CATALOG:-platform_catalog}
+      POSTGRES_DB_CUSTOMER: ${POSTGRES_DB_CUSTOMER:-platform_customer}
+      POSTGRES_DB_SIMULATION: ${POSTGRES_DB_SIMULATION:-platform_simulation}
+      POSTGRES_DB_RANKING: ${POSTGRES_DB_RANKING:-platform_ranking}
+      POSTGRES_DB_PROPOSAL: ${POSTGRES_DB_PROPOSAL:-platform_proposal}
+      POSTGRES_DB_CONTRACT: ${POSTGRES_DB_CONTRACT:-platform_contract}
+      POSTGRES_DB_COMMISSION: ${POSTGRES_DB_COMMISSION:-platform_commission}
+      POSTGRES_DB_BILLING: ${POSTGRES_DB_BILLING:-platform_billing}
+      POSTGRES_DB_CRM: ${POSTGRES_DB_CRM:-platform_crm}
+      POSTGRES_DB_OPENFINANCE: ${POSTGRES_DB_OPENFINANCE:-platform_openfinance}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Must pass -d: default db for user "platform" does not exist (only "postgres" + platform_* DBs)
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    networks:
+      - platform
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    networks:
+      - platform
+
+  dynamodb-local:
+    image: amazon/dynamodb-local:latest
+    command: ["-jar", "DynamoDBLocal.jar", "-sharedDb", "-dbPath", "/data"]
+    user: root
+    working_dir: /home/dynamodblocal
+    ports:
+      - "8000:8000"
+    volumes:
+      - dynamodb-data:/data
+    networks:
+      - platform
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.1
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+    volumes:
+      - zookeeper-data:/var/lib/zookeeper/data
+    networks:
+      - platform
+    healthcheck:
+      # cp-zookeeper 7.x whitelists only srvr by default (ruok returns "not in the whitelist")
+      test: ["CMD-SHELL", "echo srvr | nc -w 2 localhost 2181 | grep -q Zookeeper"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.1
+    restart: on-failure:5
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,PLAINTEXT_HOST://0.0.0.0:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    ports:
+      - "9092:9092"
+      - "29092:29092"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-broker-api-versions --bootstrap-server localhost:9092"]
+      interval: 10s
+      timeout: 10s
+      retries: 18
+      start_period: 45s
+    networks:
+      - platform
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${POSTGRES_USER:-platform}
+      RABBITMQ_DEFAULT_PASS: ${POSTGRES_PASSWORD:-platform}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    networks:
+      - platform
+
+  # ---------- Bank adapter mocks (WireMock) ----------
+
+  wiremock-vehicle-a:
+    image: wiremock/wiremock:3.9.1
+    command: ["--global-response-templating", "--verbose"]
+    ports:
+      - "9101:8080"
+    volumes:
+      - ./docker/wiremock/vehicle-a/mappings:/home/wiremock/mappings:ro
+    networks:
+      - platform
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://localhost:8080/healthz | grep -q ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  wiremock-vehicle-b:
+    image: wiremock/wiremock:3.9.1
+    command: ["--global-response-templating", "--verbose"]
+    ports:
+      - "9102:8080"
+    volumes:
+      - ./docker/wiremock/vehicle-b/mappings:/home/wiremock/mappings:ro
+    networks:
+      - platform
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://localhost:8080/healthz | grep -q ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # ---------- Platform NestJS services ----------
+
+  api-gateway:
+    <<: *service-defaults
+    build:
+      <<: *nest-build
+      args:
+        NODE_VERSION: "20"
+        APP_NAME: api-gateway
+        APP_PORT: "3000"
+    environment:
+      SERVICE_NAME: api-gateway
+      PORT: 3000
+      BANKER_SERVICE_URL: http://banker-service:3002
+      INSTITUTION_SERVICE_URL: http://institution-service:3008
+      CATALOG_SERVICE_URL: http://product-catalog-service:3003
+      CUSTOMER_SERVICE_URL: http://customer-service:3004
+      CREDIT_SIMULATION_SERVICE_URL: http://credit-simulation-service:3005
+      OFFER_RANKING_SERVICE_URL: http://offer-ranking-service:3007
+      IDENTITY_SERVICE_URL: http://identity-service:3001
+    depends_on:
+      postgres:
+        condition: service_healthy
+      identity-service:
+        condition: service_started
+      banker-service:
+        condition: service_started
+    ports:
+      - "${API_GATEWAY_PORT:-3000}:3000"
+
+  identity-service:
+    <<: *service-defaults
+    build:
+      <<: *nest-build
+      args:
+        NODE_VERSION: "20"
+        APP_NAME: identity-service
+        APP_PORT: "3001"
+    environment:
+      SERVICE_NAME: identity-service
+      PORT: 3001
+    ports:
+      - "${IDENTITY_SERVICE_PORT:-3001}:3001"
+
+  banker-service:
+    <<: *service-defaults
+    build:
+      <<: *nest-build
+      args:
+        NODE_VERSION: "20"
+        APP_NAME: banker-service
+        APP_PORT: "3002"
+    environment:
+      SERVICE_NAME: banker-service
+      PORT: 3002
+      POSTGRES_DB_BANKER: ${POSTGRES_DB_BANKER:-platform_banker}
+    ports:
+      - "${BANKER_SERVICE_PORT:-3002}:3002"
+
+  institution-service:
+    <<: *service-defaults
+    build:
+      <<: *nest-build
+      args:
+        NODE_VERSION: "20"
+        APP_NAME: institution-service
+        APP_PORT: "3008"
+    environment:
+      SERVICE_NAME: institution-service
+      PORT: 3008
+      POSTGRES_DB_INSTITUTION: ${POSTGRES_DB_INSTITUTION:-platform_institution}
+    ports:
+      - "${INSTITUTION_SERVICE_PORT:-3008}:3008"
+
+  product-catalog-service:
+    <<: *service-defaults
+    build:
+      <<: *nest-build
+      args:
+        NODE_VERSION: "20"
+        APP_NAME: product-catalog-service
+        APP_PORT: "3003"
+    environment:
+      SERVICE_NAME: product-catalog-service
+      PORT: 3003
+      POSTGRES_DB_CATALOG: ${POSTGRES_DB_CATALOG:-platform_catalog}
+      BANKER_SERVICE_URL: http://banker-service:3002
+    ports:
+      - "${PRODUCT_CATALOG_SERVICE_PORT:-3003}:3003"
+
+  customer-service:
+    <<: *service-defaults
+    build:
+      <<: *nest-build
+      args:
+        NODE_VERSION: "20"
+        APP_NAME: customer-service
+        APP_PORT: "3004"
+    environment:
+      SERVICE_NAME: customer-service
+      PORT: 3004
+      POSTGRES_DB_CUSTOMER: ${POSTGRES_DB_CUSTOMER:-platform_customer}
+    ports:
+      - "${CUSTOMER_SERVICE_PORT:-3004}:3004"
+
+  credit-simulation-service:
+    <<: *service-defaults
+    build:
+      <<: *nest-build
+      args:
+        NODE_VERSION: "20"
+        APP_NAME: credit-simulation-service
+        APP_PORT: "3005"
+    environment:
+      SERVICE_NAME: credit-simulation-service
+      PORT: 3005
+      POSTGRES_DB_SIMULATION: ${POSTGRES_DB_SIMULATION:-platform_simulation}
+      OFFER_ORCHESTRATOR_SERVICE_URL: http://offer-orchestrator-service:3006
+      BANK_ADAPTER_VEHICLE_MOCK_A_URL: http://bank-adapter-vehicle-mock-a:3010
+      BANK_ADAPTER_VEHICLE_MOCK_B_URL: http://bank-adapter-vehicle-mock-b:3011
+    ports:
+      - "${CREDIT_SIMULATION_SERVICE_PORT:-3005}:3005"
+
+  offer-orchestrator-service:
+    <<: *service-defaults
+    build:
+      <<: *nest-build
+      args:
+        NODE_VERSION: "20"
+        APP_NAME: offer-orchestrator-service
+        APP_PORT: "3006"
+    environment:
+      SERVICE_NAME: offer-orchestrator-service
+      PORT: 3006
+      ORCHESTRATOR_TIMEOUT_MS: ${ORCHESTRATOR_TIMEOUT_MS:-1500}
+      REDIS_HOST: redis
+      OFFER_RANKING_SERVICE_URL: http://offer-ranking-service:3007
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      bank-adapter-vehicle-mock-a:
+        condition: service_started
+      bank-adapter-vehicle-mock-b:
+        condition: service_started
+      offer-ranking-service:
+        condition: service_started
+    ports:
+      - "${OFFER_ORCHESTRATOR_SERVICE_PORT:-3006}:3006"
+
+  offer-ranking-service:
+    <<: *service-defaults
+    build:
+      <<: *nest-build
+      args:
+        NODE_VERSION: "20"
+        APP_NAME: offer-ranking-service
+        APP_PORT: "3007"
+    environment:
+      SERVICE_NAME: offer-ranking-service
+      PORT: 3007
+      REDIS_HOST: redis
+    depends_on:
+      redis:
+        condition: service_healthy
+    ports:
+      - "${OFFER_RANKING_SERVICE_PORT:-3007}:3007"
+
+  bank-adapter-vehicle-mock-a:
+    <<: *service-defaults
+    build:
+      <<: *nest-build
+      args:
+        NODE_VERSION: "20"
+        APP_NAME: bank-adapter-vehicle-mock-a
+        APP_PORT: "3010"
+    environment:
+      SERVICE_NAME: bank-adapter-vehicle-mock-a
+      PORT: 3010
+      UPSTREAM_URL: ${WIREMOCK_VEHICLE_MOCK_A_URL:-http://wiremock-vehicle-a:8080}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      wiremock-vehicle-a:
+        condition: service_healthy
+    ports:
+      - "${BANK_ADAPTER_VEHICLE_MOCK_A_PORT:-3010}:3010"
+
+  bank-adapter-vehicle-mock-b:
+    <<: *service-defaults
+    build:
+      <<: *nest-build
+      args:
+        NODE_VERSION: "20"
+        APP_NAME: bank-adapter-vehicle-mock-b
+        APP_PORT: "3011"
+    environment:
+      SERVICE_NAME: bank-adapter-vehicle-mock-b
+      PORT: 3011
+      UPSTREAM_URL: ${WIREMOCK_VEHICLE_MOCK_B_URL:-http://wiremock-vehicle-b:8080}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      wiremock-vehicle-b:
+        condition: service_healthy
+    ports:
+      - "${BANK_ADAPTER_VEHICLE_MOCK_B_PORT:-3011}:3011"
+
+  # ---------- Frontend ----------
+
+  banker-portal:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.vite
+      args:
+        NODE_VERSION: "20"
+        APP_NAME: banker-portal
+        VITE_API_BASE_URL: http://localhost:${API_GATEWAY_PORT:-3000}
+    ports:
+      - "${BANKER_PORTAL_PORT:-5173}:80"
+    networks:
+      - platform
+    depends_on:
+      api-gateway:
+        condition: service_started

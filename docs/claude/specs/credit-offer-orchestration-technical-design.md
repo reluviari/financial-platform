@@ -1,4 +1,31 @@
-# Credit Offer Orchestration Technical Design Spec
+---
+spec_id: TD-0001
+title: Credit Offer Orchestration Technical Design
+type: technical-design
+status: draft
+phase: 2
+rf_refs:
+  - RF05
+  - RF06
+  - RF07
+decision_refs:
+  - ADR-0001
+  - ADR-0002
+  - ADR-0003
+  - ADR-0004
+  - ADR-0005
+  - ADR-0008
+  - ADR-0011
+  - ADR-0014
+  - ADR-0017
+  - ADR-0018
+related_files:
+  - docs/claude/specs/INDEX.md
+  - docs/claude/specs/walking-skeleton-vehicle-financing.md
+  - docs/claude/specs/TD-0004-foundation-services.md
+---
+
+# TD-0001: Credit Offer Orchestration Technical Design
 
 ## Status
 

@@ -1,0 +1,9 @@
+{
+  "name": "banker-portal",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/banker-portal/src",
+  "projectType": "application",
+  "tags": [],
+  "// targets": "to see all targets run: nx show project banker-portal --web",
+  "targets": {}
+}

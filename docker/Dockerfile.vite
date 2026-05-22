@@ -1,0 +1,25 @@
+# Multi-stage Dockerfile for React + Vite frontend apps in the Nx workspace.
+ARG NODE_VERSION=20
+
+FROM node:${NODE_VERSION}-alpine AS deps
+WORKDIR /workspace
+COPY package.json package-lock.json* ./
+RUN --mount=type=cache,target=/root/.npm npm ci --legacy-peer-deps
+
+FROM node:${NODE_VERSION}-alpine AS build
+ARG APP_NAME
+ARG VITE_API_BASE_URL=http://localhost:3000
+ENV APP_NAME=${APP_NAME}
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
+WORKDIR /workspace
+COPY --from=deps /workspace/node_modules ./node_modules
+COPY . .
+RUN npx nx build ${APP_NAME}
+
+FROM nginx:1.27-alpine AS runtime
+ARG APP_NAME
+COPY --from=build /workspace/dist/apps/${APP_NAME} /usr/share/nginx/html
+COPY docker/nginx/spa.conf /etc/nginx/conf.d/default.conf
+EXPOSE 80
+HEALTHCHECK --interval=10s --timeout=3s --retries=3 \
+  CMD wget --quiet --spider http://localhost/ || exit 1

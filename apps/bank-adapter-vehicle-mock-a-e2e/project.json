@@ -1,0 +1,17 @@
+{
+  "name": "bank-adapter-vehicle-mock-a-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "implicitDependencies": ["bank-adapter-vehicle-mock-a"],
+  "targets": {
+    "e2e": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{e2eProjectRoot}"],
+      "options": {
+        "jestConfig": "apps/bank-adapter-vehicle-mock-a-e2e/jest.config.cts",
+        "passWithNoTests": true
+      },
+      "dependsOn": ["bank-adapter-vehicle-mock-a:build", "bank-adapter-vehicle-mock-a:serve"]
+    }
+  }
+}

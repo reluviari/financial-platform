@@ -1,0 +1,43 @@
+# Multi-stage Dockerfile for NestJS apps in the Nx workspace.
+# Build args:
+#   APP_NAME — name of the Nx project under apps/<APP_NAME>
+#   APP_PORT — port exposed by the service
+ARG NODE_VERSION=20
+
+# Full install (incl. devDependencies) — only used at build time
+FROM node:${NODE_VERSION}-alpine AS deps-build
+WORKDIR /workspace
+COPY package.json package-lock.json* ./
+RUN --mount=type=cache,target=/root/.npm npm ci --legacy-peer-deps
+
+# Production install only — avoids native dev modules (e.g. better-sqlite3) in runtime image
+FROM node:${NODE_VERSION}-alpine AS deps-prod
+WORKDIR /workspace
+COPY package.json package-lock.json* ./
+RUN --mount=type=cache,target=/root/.npm npm ci --legacy-peer-deps --omit=dev
+
+FROM node:${NODE_VERSION}-alpine AS build
+ARG APP_NAME
+ENV APP_NAME=${APP_NAME}
+WORKDIR /workspace
+COPY --from=deps-build /workspace/node_modules ./node_modules
+COPY . .
+RUN npx nx build ${APP_NAME}
+
+FROM node:${NODE_VERSION}-alpine AS runtime
+ARG APP_NAME
+ARG APP_PORT=3000
+ENV NODE_ENV=production \
+    APP_NAME=${APP_NAME} \
+    PORT=${APP_PORT} \
+    SERVICE_NAME=${APP_NAME}
+WORKDIR /app
+RUN apk add --no-cache wget && addgroup -S nodejs && adduser -S nodeuser -G nodejs
+COPY --from=deps-prod /workspace/node_modules ./node_modules
+COPY --from=build /workspace/dist/apps/${APP_NAME} ./dist
+COPY package.json ./
+USER nodeuser
+EXPOSE ${APP_PORT}
+HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=3 \
+  CMD wget --quiet --spider http://localhost:${PORT}/healthz || exit 1
+CMD ["node", "dist/main.js"]

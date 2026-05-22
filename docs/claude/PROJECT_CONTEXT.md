@@ -19,7 +19,7 @@ Core value proposition:
 
 ## Current repository state
 
-This is a documentation/planning repository. No application source code, package manifest, build tool, test tool, CI/CD workflow, Docker setup, or deployment configuration is currently present.
+This repository now includes Phase 0 / Phase 1 scaffolding for the platform: an Nx + TypeScript workspace with NestJS services, a React + Vite banker portal, shared libraries, Docker Compose local infrastructure, and GitHub Actions CI. Treat documentation, ADRs, specs, and current code together as evidence; verify implementation details in code before claiming runtime completeness.
 
 ## Source documents
 
@@ -56,7 +56,25 @@ The MVP covers five product verticals:
 
 Access to products is not universal. Banker eligibility depends on profile, certifications, and specific commercial agreements.
 
-Requirements RF01-RF14 cover management, credit journey, financial operations, integrations, notifications, and BI.
+Requirements RF01-RF14 cover management, credit journey, financial operations, integrations, notifications, and BI:
+
+| RF | Capability | Spec coverage |
+| --- | --- | --- |
+| RF01 | Banker management | TD-0004 |
+| RF02 | Financial institution management | TD-0004 |
+| RF03 | Product catalog | TD-0004 |
+| RF04 | End customer management | TD-0004 |
+| RF05 | Credit simulation | TD-0001, TD-0003 |
+| RF06 | Offer lookup | TD-0001, TD-0003 |
+| RF07 | Offer ranking | TD-0001, TD-0003 |
+| RF08 | Proposal creation | TD-0005 |
+| RF09 | Contract completion | TD-0006 |
+| RF10 | Commission engine | TD-0007 |
+| RF11 | SaaS billing/subscription | TD-0008 |
+| RF12 | CRM integration | TD-0009 |
+| RF13 | SMS and WhatsApp notification | TD-0010 |
+| RF14 | BI/Analytics | TD-0011 |
+| Open Finance | Consent and customer profile enrichment | TD-0012 |
 
 ## Business model
 
@@ -98,7 +116,7 @@ These references are strategic benchmarks, not implementation evidence:
 
 ## Constraints
 
-- Do not invent implementation stack or commands.
+- Use current repository evidence for implementation stack and commands; do not invent missing runtime behavior.
 - Preserve traceability to RF01-RF14 where practical.
 - Treat LGPD, auditability, tenancy isolation, consent, encryption of sensitive data, and PII masking as requirements.
 - Keep Kafka for domain events and RabbitMQ for operational commands unless the architecture rationale is explicitly revisited.

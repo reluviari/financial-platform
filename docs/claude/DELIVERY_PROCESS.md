@@ -2,7 +2,7 @@
 
 ## Status
 
-The repository is in planning/documentation stage. No release, deployment, or CI/CD process is implemented yet.
+The repository has Phase 0 / Phase 1 scaffolding with an Nx + TypeScript workspace, Docker Compose local stack, and GitHub Actions CI. There is no evidenced production release or deployment process yet.
 
 ## Working model
 
@@ -56,4 +56,20 @@ A release should have:
 
 ## Current commands
 
-No executable delivery commands are currently defined.
+Repository-evidenced commands from `package.json` and CI:
+
+| Command | Purpose |
+| --- | --- |
+| `npm run format:check` | Check formatting. |
+| `npm run lint` | Run Nx lint targets. |
+| `npm run test` | Run Nx test targets. |
+| `npm run build` | Run Nx build targets. |
+| `npm run compose:build` | Build/start the local Docker Compose stack via script. |
+| `npm run compose:up` | Start the local Docker Compose stack via script. |
+| `npm run seed:phase1` / `npm run seed:portal` | Seed local Phase 1 / portal data. |
+| `npm run dev:portal` | Serve the banker portal. |
+
+CI runs `npx nx format:check`, `npx nx affected -t lint`, `npx nx affected -t test --ci --code-coverage`, and `npx nx affected -t build`.
+
+Do not run Docker Compose, seed scripts, deployment, migration, or external-service-affecting commands without considering side effects and getting approval when appropriate.
+

@@ -2,21 +2,26 @@
 
 ## Status
 
-No automated test suite exists yet because this repository currently contains planning documentation only.
+Automated tests and CI are present in the Nx workspace. `package.json`, `nx.json`, app/library project configs, and `.github/workflows/ci.yml` define format, lint, test, build, and affected-project validation. Some end-to-end and integration coverage is still phase-dependent; verify exact targets before claiming a flow is fully covered.
 
 ## Current validation
 
-For documentation-only changes, validation is limited to:
+Repository-evidenced validation includes:
 
-- inspecting changed files;
-- checking that generated Claude Workflow Kit files live under `.claude/` and `docs/claude/`;
-- confirming no commands, URLs, infrastructure, or stack choices were invented;
-- confirming source document and briefing traceability is preserved;
-- checking that RF01-RF14 traceability is preserved where practical.
+| Category | Command / evidence |
+| --- | --- |
+| Formatting | `npm run format:check` / `npx nx format:check` |
+| Lint | `npm run lint` / `nx run-many -t lint` |
+| Unit/component tests | `npm run test` / `nx run-many -t test` |
+| Build | `npm run build` / `nx run-many -t build` |
+| CI affected checks | `.github/workflows/ci.yml` runs Nx affected format, lint, test with coverage, and build |
+| Docker image build | `.github/workflows/docker-build.yml` builds changed app images without pushing |
+
+For documentation-only changes, validation may still be limited to inspection, layout checks, and traceability review.
 
 ## Future testing expectations
 
-Once application code exists, define executable commands for:
+Implementation should continue expanding executable coverage for:
 
 | Category | Required when stack exists |
 | --- | --- |

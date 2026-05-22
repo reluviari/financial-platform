@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [master, main]
+  push:
+    branches: [master, main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  affected:
+    name: Lint, test, build (affected only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NX_DAEMON: 'false'
+      NX_REJECT_UNKNOWN_LOCAL_CACHE: '0'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Derive Nx base/head
+        uses: nrwl/nx-set-shas@v4
+
+      - name: Format check
+        run: npx nx format:check
+
+      - name: Lint affected
+        run: npx nx affected -t lint --parallel=3
+
+      - name: Test affected
+        run: npx nx affected -t test --parallel=3 --ci --code-coverage
+
+      - name: Build affected
+        run: npx nx affected -t build --parallel=3

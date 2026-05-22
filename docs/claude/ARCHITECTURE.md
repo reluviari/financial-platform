@@ -2,7 +2,28 @@
 
 ## Status
 
-Planned architecture only. No application code exists yet.
+Implementation scaffolding is present. The repository contains an Nx + TypeScript workspace with NestJS service apps, a React + Vite banker portal, shared libraries, Docker Compose local infrastructure, and GitHub Actions CI. Runtime completeness remains phase-dependent; verify current controllers, modules, tests, and Compose services before claiming a flow is fully implemented.
+
+## Confirmed stack (2026-05-21)
+
+The following stack decisions are formalized in `docs/claude/DECISIONS.md` (ADR-0006 through ADR-0017 and later ADRs) and implemented in repository scaffolding such as `package.json`, `nx.json`, `apps/`, `libs/`, `docker-compose.yml`, and `.github/workflows/`.
+
+Reference implementation used as frontend/monorepo baseline: [reluviari/teddy-open-finance-challenge](https://github.com/reluviari/teddy-open-finance-challenge). Current repository evidence uses Nx 22.7.2, React 19 + Vite, NestJS 11, TypeORM, PostgreSQL 16, Docker Compose, Prometheus metrics, structured JSON logs, and GitHub Actions CI.
+
+| Layer | Confirmed choice | ADR |
+| --- | --- | --- |
+| Monorepo | Nx 22 workspace with `apps/` and `libs/` | ADR-0006 |
+| Banker frontend | React 19 + Vite + React Router | ADR-0007 |
+| Backend microservices | NestJS 11 | ADR-0008 |
+| PostgreSQL ORM | TypeORM with migrations | ADR-0012 |
+| SQL / ACID-sensitive financial data | PostgreSQL 16 | ADR-0009 |
+| NoSQL / flexible and high-volume data | DynamoDB (replaces earlier MongoDB mention) | ADR-0010 |
+| Orchestration temporary state | Redis | ADR-0011 |
+| Local development simulation | Docker Compose with healthcheck-based startup | ADR-0015 |
+| Observability baseline | `/healthz`, `/metrics` (Prometheus), structured JSON logs with correlationId | ADR-0014 |
+| CI | GitHub Actions with per-app path filters; pre-push hook via `.githooks/` | ADR-0013 |
+| Frontend tests | Vitest + Testing Library (component); Playwright (E2E, manual) | ADR-0007 |
+| Backend tests | Jest (unit); Jest + Supertest (E2E API) | ADR-0008 |
 
 ## Architectural style
 
@@ -42,10 +63,10 @@ Planned persistence guidance from the documentation and briefing:
 | --- | --- |
 | PostgreSQL/SQL | Core financial and ACID-sensitive services such as Identity & Access, Proposal, Contract, Commission, Billing/Subscription, permissions, and access trails. |
 | Redis | Temporary orchestration state, request/response correlation, timeout management, and fast partial-offer aggregation. |
-| MongoDB/NoSQL | Flexible or semi-structured data such as enriched customer profiles or partner-adapter data where strong relational consistency is not required. |
+| DynamoDB | Flexible or semi-structured data such as enriched customer profiles, partner-adapter response archives, audit artifacts, and BI feed data. DynamoDB replaces the earlier MongoDB reference. See ADR-0010. |
 | S3/object storage | High-volume artifacts such as documents, audit artifacts, raw payload archives, or log artifacts if future implementation confirms this need. |
 
-These are architectural directions, not installed dependencies. No runtime stack or infrastructure is currently implemented.
+These are architectural directions. Current repository evidence includes local infrastructure and service scaffolding, but production deployment infrastructure remains deferred.
 
 ## Security and compliance
 
@@ -84,9 +105,9 @@ Operational goals and metrics to support once code exists:
 
 ## SOLID and Clean Architecture assessment
 
-There is no source code to evaluate yet. The planning documents show intent toward single responsibility and separation of concerns through domain-specific services, bank adapters, database-per-service ownership, and asynchronous support services.
+Current scaffolding gives early evidence of separation of concerns through service apps under `apps/`, shared contract/cross-cutting libraries under `libs/`, database-per-service local configuration, bank adapter isolation, and dedicated correlation/logging/outbox/PII utilities. Continue reviewing each implementation against Clean Architecture boundaries as services mature.
 
-Future implementation should verify:
+Ongoing implementation should verify:
 
 - domain logic stays independent from infrastructure;
 - adapters isolate external partner details;
