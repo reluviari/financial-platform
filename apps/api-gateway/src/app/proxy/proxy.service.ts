@@ -42,6 +42,10 @@ export class ProxyService {
       prefix: '/api/v1/auth',
       targetBaseUrl: process.env['IDENTITY_SERVICE_URL'] ?? 'http://localhost:3001',
     },
+    {
+      prefix: '/api/v1/proposals',
+      targetBaseUrl: process.env['PROPOSAL_SERVICE_URL'] ?? 'http://localhost:3012',
+    },
   ];
 
   constructor(private readonly http: HttpService) {}

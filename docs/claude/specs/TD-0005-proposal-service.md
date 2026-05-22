@@ -2,7 +2,7 @@
 spec_id: TD-0005
 title: Proposal Service
 type: technical-design
-status: draft
+status: approved
 created: 2026-05-21
 phase: 3
 rf_refs:

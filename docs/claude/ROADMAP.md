@@ -8,8 +8,8 @@ Goal: stand up the monorepo, infrastructure, and a minimal end-to-end vehicle fi
 
 | Item | Spec | ADRs | Status |
 | --- | --- | --- | --- |
-| Nx monorepo with React+Vite, NestJS, PostgreSQL, DynamoDB, Redis, Docker Compose | TD-0002 | ADR-0006, 0007, 0008, 0009, 0010, 0011, 0012, 0013, 0014, 0015, 0016, 0017 | In Progress (scaffold complete; local `compose:up` + seed documented) |
-| Walking skeleton for vehicle financing | TD-0003 | ADR-0018 | In Progress (portal login + simulation→ranked offers via gateway; Kafka consumer/RabbitMQ path pending) |
+| Nx monorepo with React+Vite, NestJS, PostgreSQL, DynamoDB, Redis, Docker Compose | TD-0002 | ADR-0006, 0007, 0008, 0009, 0010, 0011, 0012, 0013, 0014, 0015, 0016, 0017 | Validated |
+| Walking skeleton for vehicle financing | TD-0003 | ADR-0018 | Validated (Kafka `CreditSimulationCreated` → orchestrator; RabbitMQ `RequestBankOffer`; portal E2E spec) |
 
 Scaffold delivered on 2026-05-21:
 
@@ -26,15 +26,13 @@ Scaffold delivered on 2026-05-21:
 
 Phase 0 walking skeleton (2026-05-21 update):
 
-- `credit-simulation-service`: POST `/api/v1/simulations`, outbox `CreditSimulationCreated`, triggers orchestrator.
-- `offer-orchestrator-service`: POST `/api/v1/orchestrations`, parallel adapter calls, timeout 1500ms, Redis state.
+- `credit-simulation-service`: POST `/api/v1/simulations`, outbox `CreditSimulationCreated` (Kafka relay).
+- `offer-orchestrator-service`: Kafka consumer + RabbitMQ `RequestBankOffer` per institution queue, catalog eligibility, timeout 1500ms.
 - `bank-adapter-vehicle-mock-a/b`: POST `/api/v1/offers/request` → WireMock → normalized offer.
 - `offer-ranking-service`: ingest + GET `/api/v1/rankings/:simulationId` (lowest rate).
 - `api-gateway`: reverse proxy for foundation + simulations + rankings + auth.
 - `identity-service`: POST `/api/v1/auth/login` (JWT skeleton).
 - `banker-portal`: login + simulation form + ranked offers table.
-
-Remaining for Phase 0 "Validated": Kafka consumer on orchestrator (HTTP trigger used for local E2E), RabbitMQ command path, Playwright E2E in CI.
 
 ## Phase 1 — Foundation services
 
@@ -42,10 +40,10 @@ Goal: persist and govern the core operational entities: banker, institution, pro
 
 | Item | Spec | RF | Status |
 | --- | --- | --- | --- |
-| Banker Service | TD-0004 | RF01 | In Progress (CRUD, eligibility, outbox, unit tests) |
-| Institution Service | TD-0004 | RF02 | In Progress (register/list, vault ref, unit tests) |
-| Product Catalog Service | TD-0004 | RF03 | In Progress (products, available-for-banker, unit tests) |
-| Customer Service | TD-0004 | RF04 | In Progress (tenant isolation, unit tests) |
+| Banker Service | TD-0004 | RF01 | Validated (CRUD, block/unblock, eligibility, outbox) |
+| Institution Service | TD-0004 | RF02 | Validated (register/list, vault ref) |
+| Product Catalog Service | TD-0004 | RF03 | Validated (products, available-for-banker) |
+| Customer Service | TD-0004 | RF04 | Validated (tenant isolation) |
 | Outbox integration test | TD-0004 | AC-08 | Done (`libs/outbox` in-memory integration spec) |
 | API Gateway proxy | TD-0003 | — | Done (foundation + auth + simulations + rankings) |
 
@@ -59,9 +57,9 @@ Goal: deliver the parallel multi-bank simulation and offer flow.
 
 | Item | Spec | RF | Status |
 | --- | --- | --- | --- |
-| Credit Simulation Service | TD-0001 | RF05 | In Progress (POST `/api/v1/simulations`, outbox, orchestrator trigger) |
-| Offer Orchestrator Service | TD-0001 | RF06 | In Progress (parallel adapters, Redis, timeout; HTTP trigger for local E2E) |
-| Bank Adapter pattern | TD-0001 | RF06 | In Progress (vehicle mock A/B + WireMock) |
+| Credit Simulation Service | TD-0001 | RF05 | Validated (POST `/api/v1/simulations`, outbox → Kafka) |
+| Offer Orchestrator Service | TD-0001 | RF06 | Validated (Kafka + RabbitMQ, catalog eligibility) |
+| Bank Adapter pattern | TD-0001 | RF06 | Validated (vehicle mock A/B + WireMock + queue consumers) |
 
 ## Phase 3 — Ranking and proposal
 
@@ -69,8 +67,8 @@ Goal: rank received offers and convert chosen offers into formal proposals.
 
 | Item | Spec | RF | Status |
 | --- | --- | --- | --- |
-| Offer Ranking Service | TD-0001 | RF07 | In Progress (ingest + GET rankings; lowest rate in walking skeleton) |
-| Proposal Service | TD-0005 | RF08 | Specified |
+| Offer Ranking Service | TD-0001 | RF07 | Validated (ingest + GET rankings; lowest rate) |
+| Proposal Service | TD-0005 | RF08 | Validated (walking skeleton: create, docs, submit, MinIO, portal) |
 
 ## Phase 4 — Contract, commission, billing
 

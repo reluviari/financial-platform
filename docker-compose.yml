@@ -45,6 +45,7 @@ volumes:
   zookeeper-data:
   rabbitmq-data:
   dynamodb-data:
+  minio-data:
 
 services:
   # ---------- Infrastructure ----------
@@ -231,7 +232,11 @@ services:
       CUSTOMER_SERVICE_URL: http://customer-service:3004
       CREDIT_SIMULATION_SERVICE_URL: http://credit-simulation-service:3005
       OFFER_RANKING_SERVICE_URL: http://offer-ranking-service:3007
+      PROPOSAL_SERVICE_URL: http://proposal-service:3012
       IDENTITY_SERVICE_URL: http://identity-service:3001
+      JWT_SECRET: ${JWT_SECRET:-change-me-local-only}
+      JWT_ISSUER: ${JWT_ISSUER:-local-identity-service}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-financial-platform}
     depends_on:
       postgres:
         condition: service_healthy
@@ -329,9 +334,8 @@ services:
       SERVICE_NAME: credit-simulation-service
       PORT: 3005
       POSTGRES_DB_SIMULATION: ${POSTGRES_DB_SIMULATION:-platform_simulation}
-      OFFER_ORCHESTRATOR_SERVICE_URL: http://offer-orchestrator-service:3006
-      BANK_ADAPTER_VEHICLE_MOCK_A_URL: http://bank-adapter-vehicle-mock-a:3010
-      BANK_ADAPTER_VEHICLE_MOCK_B_URL: http://bank-adapter-vehicle-mock-b:3011
+      KAFKA_BROKERS: kafka:9092
+      KAFKA_CLIENT_ID: credit-simulation-outbox
     ports:
       - "${CREDIT_SIMULATION_SERVICE_PORT:-3005}:3005"
 
@@ -348,6 +352,10 @@ services:
       PORT: 3006
       ORCHESTRATOR_TIMEOUT_MS: ${ORCHESTRATOR_TIMEOUT_MS:-1500}
       REDIS_HOST: redis
+      KAFKA_BROKERS: kafka:9092
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-platform}:${RABBITMQ_PASSWORD:-platform}@rabbitmq:5672
+      CATALOG_SERVICE_URL: http://product-catalog-service:3003
+      INSTITUTION_SERVICE_URL: http://institution-service:3008
       OFFER_RANKING_SERVICE_URL: http://offer-ranking-service:3007
     depends_on:
       postgres:
@@ -397,6 +405,9 @@ services:
       SERVICE_NAME: bank-adapter-vehicle-mock-a
       PORT: 3010
       UPSTREAM_URL: ${WIREMOCK_VEHICLE_MOCK_A_URL:-http://wiremock-vehicle-a:8080}
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-platform}:${RABBITMQ_PASSWORD:-platform}@rabbitmq:5672
+      OFFER_RANKING_SERVICE_URL: http://offer-ranking-service:3007
+      INSTITUTION_VAULT_REF: INSTITUTION_VEHICLE_MOCK_A_API_KEY
     depends_on:
       postgres:
         condition: service_healthy
@@ -423,6 +434,9 @@ services:
       SERVICE_NAME: bank-adapter-vehicle-mock-b
       PORT: 3011
       UPSTREAM_URL: ${WIREMOCK_VEHICLE_MOCK_B_URL:-http://wiremock-vehicle-b:8080}
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-platform}:${RABBITMQ_PASSWORD:-platform}@rabbitmq:5672
+      OFFER_RANKING_SERVICE_URL: http://offer-ranking-service:3007
+      INSTITUTION_VAULT_REF: INSTITUTION_VEHICLE_MOCK_B_API_KEY
     depends_on:
       postgres:
         condition: service_healthy
@@ -436,6 +450,50 @@ services:
         condition: service_healthy
     ports:
       - "${BANK_ADAPTER_VEHICLE_MOCK_B_PORT:-3011}:3011"
+
+  minio:
+    image: minio/minio:RELEASE.2024-12-18T13-15-44Z
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-platform}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-platform123}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://localhost:9000/minio/health/live || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - platform
+
+  proposal-service:
+    <<: *service-defaults
+    build:
+      <<: *nest-build
+      args:
+        NODE_VERSION: "20"
+        APP_NAME: proposal-service
+        APP_PORT: "3012"
+    environment:
+      SERVICE_NAME: proposal-service
+      PORT: 3012
+      POSTGRES_DB_PROPOSAL: ${POSTGRES_DB_PROPOSAL:-platform_proposal}
+      KAFKA_BROKERS: kafka:9092
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-platform}:${RABBITMQ_PASSWORD:-platform}@rabbitmq:5672
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_BUCKET: proposals
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-platform}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-platform123}
+    depends_on:
+      minio:
+        condition: service_started
+    ports:
+      - "${PROPOSAL_SERVICE_PORT:-3012}:3012"
 
   # ---------- Frontend ----------
 

@@ -34,6 +34,7 @@ const DB_ENV_KEYS: Record<string, string> = {
   'customer-service': 'POSTGRES_DB_CUSTOMER',
   'credit-simulation-service': 'POSTGRES_DB_SIMULATION',
   'offer-ranking-service': 'POSTGRES_DB_RANKING',
+  'proposal-service': 'POSTGRES_DB_PROPOSAL',
 };
 
 export function resolveDatabaseName(serviceName: string): string {

@@ -31,6 +31,7 @@
       "@platform/persistence": ["libs/persistence/src/index.ts"],
       "@platform/outbox": ["libs/outbox/src/index.ts"],
       "@platform/pii": ["libs/pii/src/index.ts"],
+      "@platform/messaging": ["libs/messaging/src/index.ts"],
       "domain-types": ["./libs/domain-types/src/index.ts"],
       "event-schemas": ["./libs/event-schemas/src/index.ts"],
       "command-schemas": ["./libs/command-schemas/src/index.ts"],

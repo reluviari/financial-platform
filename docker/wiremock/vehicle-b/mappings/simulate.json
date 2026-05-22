@@ -5,7 +5,7 @@
   },
   "response": {
     "status": 200,
-    "fixedDelayMilliseconds": 700,
+    "fixedDelayMilliseconds": 2500,
     "headers": {
       "Content-Type": "application/json"
     },

@@ -53,9 +53,29 @@ export const ProposalCreatedV1 = eventEnvelope(
   z.object({
     proposalId: z.string().uuid(),
     simulationId: z.string().uuid(),
-    offerId: z.string().uuid(),
-    bankerId: z.string(),
-    customerId: z.string(),
+    offerId: z.string(),
+    bankerId: z.string().uuid(),
+    customerId: z.string().uuid(),
+    institutionId: z.string().uuid(),
+    productVertical: z.literal('vehicle-financing'),
+  }),
+);
+
+export const ProposalSubmittedV1 = eventEnvelope(
+  'ProposalSubmitted',
+  z.object({
+    proposalId: z.string().uuid(),
+    simulationId: z.string().uuid(),
+    institutionId: z.string().uuid(),
+  }),
+);
+
+export const ProposalStatusChangedV1 = eventEnvelope(
+  'ProposalStatusChanged',
+  z.object({
+    proposalId: z.string().uuid(),
+    previousStatus: z.string(),
+    newStatus: z.string(),
   }),
 );
 
@@ -131,6 +151,8 @@ export const KafkaTopics = {
 export type CreditSimulationCreated = z.infer<typeof CreditSimulationCreatedV1>;
 export type OfferReceived = z.infer<typeof OfferReceivedV1>;
 export type ProposalCreated = z.infer<typeof ProposalCreatedV1>;
+export type ProposalSubmitted = z.infer<typeof ProposalSubmittedV1>;
+export type ProposalStatusChanged = z.infer<typeof ProposalStatusChangedV1>;
 export type ContractCreated = z.infer<typeof ContractCreatedV1>;
 export type BankerCreated = z.infer<typeof BankerCreatedV1>;
 export type BankerStatusChanged = z.infer<typeof BankerStatusChangedV1>;

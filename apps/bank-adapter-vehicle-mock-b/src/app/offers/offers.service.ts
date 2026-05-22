@@ -8,6 +8,8 @@ export class OffersService {
     process.env['UPSTREAM_URL'] ?? process.env['WIREMOCK_VEHICLE_MOCK_B_URL'] ?? 'http://localhost:9102';
   private readonly institutionId = 'vehicle-mock-b';
   private readonly institutionName = 'BancoVeicB';
+  private readonly vaultRef =
+    process.env['INSTITUTION_VAULT_REF'] ?? 'INSTITUTION_VEHICLE_MOCK_B_API_KEY';
 
   async requestOffer(payload: {
     simulationId: string;
@@ -15,12 +17,14 @@ export class OffersService {
     requestedAmount: number;
     desiredTermMonths: number;
     vehicle: Record<string, unknown>;
+    timeoutMs?: number;
   }): Promise<{ offer: Record<string, unknown> } | null> {
+    const timeout = payload.timeoutMs ?? 5000;
     try {
       const { data, status } = await axios.post(
         `${this.upstream}/api/v1/vehicle/simulate`,
         payload,
-        { timeout: 5000, validateStatus: () => true },
+        { timeout, validateStatus: () => true },
       );
       if (status < 200 || status >= 300) {
         this.logger.warn(`WireMock B returned ${status}`);
@@ -32,7 +36,7 @@ export class OffersService {
         offer: {
           offerId: raw.offerId ?? `b-${payload.simulationId}`,
           simulationId: payload.simulationId,
-          institutionId: this.institutionId,
+          institutionId: payload.institutionId ?? this.institutionId,
           institutionName: data.institutionName ?? this.institutionName,
           ratePercent: raw.ratePercent,
           cetPercent: raw.cetPercent,
@@ -40,6 +44,7 @@ export class OffersService {
           monthlyPaymentAmount: raw.monthlyPaymentAmount,
           bankerCommissionPercent: raw.bankerCommissionPercent ?? 1.25,
           expiresAt: raw.expiresAt ?? new Date(Date.now() + 3600000).toISOString(),
+          institutionVaultRef: this.vaultRef,
         },
       };
     } catch (err) {

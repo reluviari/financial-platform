@@ -18,7 +18,7 @@ export const RequestBankOfferV1 = commandEnvelope(
   'RequestBankOffer',
   z.object({
     simulationId: z.string().uuid(),
-    institutionId: z.string(),
+    institutionId: z.string().uuid(),
     bankerId: z.string(),
     customerId: z.string(),
     productVertical: z.literal('vehicle-financing'),
@@ -36,14 +36,48 @@ export const RequestBankOfferV1 = commandEnvelope(
 
 export const RabbitQueues = {
   RequestBankOffer: 'platform.cmd.request-bank-offer',
+  RequestBankOfferVehicleMockA: 'platform.cmd.request-bank-offer.vehicle-mock-a',
+  RequestBankOfferVehicleMockB: 'platform.cmd.request-bank-offer.vehicle-mock-b',
+  SubmitProposal: 'platform.cmd.submit-proposal',
+  SubmitProposalVehicleMockA: 'platform.cmd.submit-proposal.vehicle-mock-a',
+  SubmitProposalVehicleMockB: 'platform.cmd.submit-proposal.vehicle-mock-b',
   CrmSync: 'platform.cmd.crm-sync',
   NotificationDispatch: 'platform.cmd.notification-dispatch',
 } as const;
 
 export const RabbitDLX = {
   RequestBankOffer: 'platform.dlx.request-bank-offer',
+  RequestBankOfferVehicleMockA: 'platform.dlx.request-bank-offer.vehicle-mock-a',
+  RequestBankOfferVehicleMockB: 'platform.dlx.request-bank-offer.vehicle-mock-b',
+  SubmitProposal: 'platform.dlx.submit-proposal',
   CrmSync: 'platform.dlx.crm-sync',
   NotificationDispatch: 'platform.dlx.notification-dispatch',
 } as const;
 
+/** Maps institution credential vault ref to dedicated adapter command queue. */
+export const institutionQueueByVaultRef: Record<string, string> = {
+  INSTITUTION_VEHICLE_MOCK_A_API_KEY: RabbitQueues.RequestBankOfferVehicleMockA,
+  INSTITUTION_VEHICLE_MOCK_B_API_KEY: RabbitQueues.RequestBankOfferVehicleMockB,
+};
+
+export const submitProposalQueueByVaultRef: Record<string, string> = {
+  INSTITUTION_VEHICLE_MOCK_A_API_KEY: RabbitQueues.SubmitProposalVehicleMockA,
+  INSTITUTION_VEHICLE_MOCK_B_API_KEY: RabbitQueues.SubmitProposalVehicleMockB,
+};
+
+export const SubmitProposalV1 = commandEnvelope(
+  'SubmitProposal',
+  z.object({
+    proposalId: z.string().uuid(),
+    simulationId: z.string().uuid(),
+    offerId: z.string(),
+    institutionId: z.string().uuid(),
+    bankerId: z.string().uuid(),
+    customerId: z.string().uuid(),
+    productVertical: z.literal('vehicle-financing'),
+    idempotencyKey: z.string().uuid(),
+  }),
+);
+
 export type RequestBankOffer = z.infer<typeof RequestBankOfferV1>;
+export type SubmitProposal = z.infer<typeof SubmitProposalV1>;

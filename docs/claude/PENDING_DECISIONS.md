@@ -50,25 +50,29 @@ Resolved on 2026-05-21 by user selection.
 
 ## Phase 2 — Simulation and offers
 
-| ID | Question | Status | Default proposed | Answer | ADR |
-| --- | --- | --- | --- | --- | --- |
-| P2-Q1 | Production timeout target per institution (likely below 1500 ms once real partners are integrated)? | pending | — | — | — |
-| P2-Q2 | Minimum offer fields beyond rate, term, monthly payment, institution name? | pending | — | — | — |
-| P2-Q3 | Tie-breaker rule when offers have equal rate? | pending | — | — | — |
-| P2-Q4 | Behavior when zero offers return within timeout (show empty state, retry, fallback)? | pending | — | — | — |
-| P2-Q5 | Event schema format for Kafka topics (Avro, JSON Schema, Protobuf)? | pending | — | — | — |
+Resolved on 2026-05-22 for walking skeleton / MVP local defaults.
+
+| ID | Question | Status | Answer | ADR |
+| --- | --- | --- | --- | --- |
+| P2-Q1 | Production timeout target per institution | resolved | Keep **1500 ms** in local MVP; per-institution `slaTargetMs` from Institution Service when moving to prod | logged in TD-0001 |
+| P2-Q2 | Minimum offer fields | resolved | `offerId`, `institutionId`, `institutionName`, `ratePercent`, `cetPercent`, `termMonths`, `monthlyPaymentAmount`, `bankerCommissionPercent`, `expiresAt`, `institutionVaultRef` | logged in TD-0001 |
+| P2-Q3 | Tie-breaker when equal rate | resolved | Lower **CET** first, then higher **bankerCommissionPercent** | logged in TD-0001 |
+| P2-Q4 | Zero offers within timeout | resolved | Show **empty state**; simulation status `expired` in Redis; no automatic retry in MVP | logged in TD-0001 |
+| P2-Q5 | Kafka event schema format | resolved | **JSON** envelopes (Zod in `libs/event-schemas`) for MVP | ADR-0026 |
 
 ---
 
 ## Phase 3 — Ranking and proposal
 
-| ID | Question | Status | Default proposed | Answer | ADR |
-| --- | --- | --- | --- | --- | --- |
-| P3-Q1 | Object storage for proposal documents — MinIO (local) and S3 (production), or another? | pending | — | — | — |
-| P3-Q2 | Required document checklist per product vertical? | pending | — | — | — |
-| P3-Q3 | Webhook vs polling for partner status updates per institution? | pending | — | — | — |
-| P3-Q4 | Document expiration and re-upload policy? | pending | — | — | — |
-| P3-Q5 | Ranking criterion for "highest banker commission" — gross or net of platform fee? | pending | — | — | — |
+Resolved on 2026-05-22 for walking skeleton / MVP local defaults.
+
+| ID | Question | Status | Answer | ADR |
+| --- | --- | --- | --- | --- |
+| P3-Q1 | Object storage | resolved | **MinIO** locally (`docker-compose`); **S3** in production | ADR-0027 |
+| P3-Q2 | Document checklist per vertical | resolved | Vehicle MVP: **RG + CNH** required before submit | logged in TD-0005 |
+| P3-Q3 | Partner status updates | resolved | **Polling** simulated in adapter mock; webhooks deferred per institution | logged in TD-0005 |
+| P3-Q4 | Document expiration / re-upload | resolved | No expiration in MVP; re-upload allowed only in `DRAFT` / `READY_FOR_SUBMISSION` | logged in TD-0005 |
+| P3-Q5 | Commission ranking (gross vs net) | resolved | **Gross** banker commission in walking skeleton; net deferred to TD-0007 | logged in TD-0005 |
 
 ---
 

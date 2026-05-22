@@ -202,6 +202,22 @@ Evidence: TD-0004 risk on outbox growth; user selection 2026-05-21.
 
 **How to apply:** Each service with an outbox table runs a scheduled cleanup job (cron or NestJS scheduler) that deletes rows in `published` status older than 7 days, processing at most 1000 rows per execution. Failed rows follow a separate operational policy (manual replay or DLQ) and are not auto-deleted in MVP.
 
+## ADR-0026: Kafka domain events use JSON envelopes (Zod) in MVP
+
+**Why:** Walking skeleton and local Compose need fast iteration without a schema registry. Zod contracts in `libs/event-schemas` give runtime validation and TypeScript types.
+
+Evidence: P2-Q5 resolved 2026-05-22; outbox relay already publishes JSON.
+
+**How to apply:** All Kafka topics use versioned JSON envelopes (`eventName`, `eventVersion`, `payload`). Avro/Protobuf may be introduced later with a compatibility policy.
+
+## ADR-0027: Proposal documents — MinIO locally, S3 in production
+
+**Why:** RF08 requires object storage for binaries; local developers need S3-compatible storage without AWS credentials.
+
+Evidence: P3-Q1 resolved 2026-05-22; `proposal-service` stores references only in PostgreSQL.
+
+**How to apply:** `docker-compose` runs MinIO; production uses AWS S3 (or equivalent) with the same key layout `proposals/{proposalId}/{documentType}-{fileName}`. Upload via service API in MVP (presigned URLs deferred).
+
 ## Open decisions
 
 The following decisions remain open and must be resolved before or during implementation:

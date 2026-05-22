@@ -12,9 +12,9 @@ describe('command-schemas', () => {
       correlationId: 'corr-1',
       payload: {
         simulationId: randomUUID(),
-        institutionId: 'inst-a',
-        bankerId: 'b-1',
-        customerId: 'c-1',
+        institutionId: randomUUID(),
+        bankerId: randomUUID(),
+        customerId: randomUUID(),
         productVertical: 'vehicle-financing' as const,
         requestedAmount: 50000,
         desiredTermMonths: 48,
