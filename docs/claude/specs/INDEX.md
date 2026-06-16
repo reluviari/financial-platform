@@ -21,13 +21,14 @@ This index lists every technical-design spec under `docs/claude/specs/` and link
 | TD-0003 | Walking Skeleton — Vehicle Financing Simulation Flow | 1+2 | RF01, RF04, RF05, RF06, RF07 | draft | First scaffolding sprint scope |
 | TD-0004 | Foundation Services — Banker, Institution, Product Catalog, Customer | 1 | RF01, RF02, RF03, RF04 | draft | |
 | TD-0005 | Proposal Service | 3 | RF08 | draft | |
-| TD-0006 | Contract Service | 4 | RF09 | draft | |
-| TD-0007 | Commission Engine | 4 | RF10 | draft | |
-| TD-0008 | SaaS Billing and Subscription Service | 4 | RF11 | draft | |
+| TD-0006 | Contract Service | 4 | RF09 | approved | ADR-0028 |
+| TD-0007 | Commission Engine | 4 | RF10 | approved | ADR-0030 |
+| TD-0008 | SaaS Billing and Subscription Service | 4 | RF11 | approved | ADR-0029 |
 | TD-0009 | CRM Integration Service | 5 | RF12 | draft | |
 | TD-0010 | Notification Service — SMS and WhatsApp | 5 | RF13 | draft | WhatsApp added per ADR-0019 |
 | TD-0011 | BI / Analytics Service | 5 | RF14 | draft | Data Warehouse output per ADR-0020 |
 | TD-0012 | Open Finance Consent and Customer Profile Enrichment | 6 | n/a (post-RF14) | draft | Includes Customer Profile Service |
+| TD-0013 | Banker Portal — Product UI and Director Demo Mode | 1–4 | RF04–RF09 (vehicle) | approved | Responsive shell, journey wizard, architecture panel |
 
 ## RF coverage matrix
 

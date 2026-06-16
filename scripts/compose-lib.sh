@@ -1,11 +1,12 @@
 # Shared helpers for compose-up / compose-build (source only).
 COMPOSE_INFRA=(
-  postgres redis zookeeper kafka rabbitmq dynamodb-local minio
-  wiremock-vehicle-a wiremock-vehicle-b
+  postgres redis zookeeper kafka kafka-ui rabbitmq dynamodb-local minio
+  wiremock-vehicle-a wiremock-vehicle-b wiremock-signature
 )
 COMPOSE_APPS=(
   banker-service institution-service product-catalog-service customer-service
-  identity-service offer-ranking-service proposal-service
+  identity-service offer-ranking-service proposal-service contract-service
+  signature-adapter-mock
   bank-adapter-vehicle-mock-a bank-adapter-vehicle-mock-b
   offer-orchestrator-service credit-simulation-service
   api-gateway banker-portal

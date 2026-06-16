@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/v1/signature/request"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "status": "ACCEPTED",
+      "partnerReference": "{{randomValue length=12 type='ALPHANUMERIC'}}"
+    },
+    "transformers": ["response-template"]
+  }
+}

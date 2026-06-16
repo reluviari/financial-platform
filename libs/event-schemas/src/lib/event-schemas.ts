@@ -79,6 +79,21 @@ export const ProposalStatusChangedV1 = eventEnvelope(
   }),
 );
 
+export const ProposalApprovedV1 = eventEnvelope(
+  'ProposalApproved',
+  z.object({
+    proposalId: z.string().uuid(),
+    simulationId: z.string().uuid(),
+    offerId: z.string(),
+    bankerId: z.string().uuid(),
+    customerId: z.string().uuid(),
+    institutionId: z.string().uuid(),
+    productVertical: z.literal('vehicle-financing'),
+    contractedAmount: z.number().positive(),
+    termMonths: z.number().int().positive(),
+  }),
+);
+
 export const ContractCreatedV1 = eventEnvelope(
   'ContractCreated',
   z.object({
@@ -87,6 +102,26 @@ export const ContractCreatedV1 = eventEnvelope(
     bankerId: z.string(),
     institutionId: z.string(),
     contractedAmount: z.number().positive(),
+  }),
+);
+
+export const ContractSignedV1 = eventEnvelope(
+  'ContractSigned',
+  z.object({
+    contractId: z.string().uuid(),
+    proposalId: z.string().uuid(),
+    bankerId: z.string().uuid(),
+    partnerSignatureRef: z.string(),
+    signedAt: z.string().datetime(),
+  }),
+);
+
+export const ContractStatusChangedV1 = eventEnvelope(
+  'ContractStatusChanged',
+  z.object({
+    contractId: z.string().uuid(),
+    previousStatus: z.string(),
+    newStatus: z.string(),
   }),
 );
 
@@ -153,7 +188,10 @@ export type OfferReceived = z.infer<typeof OfferReceivedV1>;
 export type ProposalCreated = z.infer<typeof ProposalCreatedV1>;
 export type ProposalSubmitted = z.infer<typeof ProposalSubmittedV1>;
 export type ProposalStatusChanged = z.infer<typeof ProposalStatusChangedV1>;
+export type ProposalApproved = z.infer<typeof ProposalApprovedV1>;
 export type ContractCreated = z.infer<typeof ContractCreatedV1>;
+export type ContractSigned = z.infer<typeof ContractSignedV1>;
+export type ContractStatusChanged = z.infer<typeof ContractStatusChangedV1>;
 export type BankerCreated = z.infer<typeof BankerCreatedV1>;
 export type BankerStatusChanged = z.infer<typeof BankerStatusChangedV1>;
 export type InstitutionRegistered = z.infer<typeof InstitutionRegisteredV1>;

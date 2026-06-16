@@ -2,7 +2,7 @@
 spec_id: TD-0007
 title: Commission Engine
 type: technical-design
-status: draft
+status: approved
 created: 2026-05-21
 phase: 4
 rf_refs:
@@ -15,6 +15,7 @@ decision_refs:
   - ADR-0009
   - ADR-0012
   - ADR-0014
+  - ADR-0030
 related_files:
   - docs/claude/specs/TD-0006-contract-service.md
   - docs/claude/specs/TD-0004-foundation-services.md
@@ -44,14 +45,16 @@ RF10 requires automatic commission calculation per contract, with per-product an
 - Commission Service does not pay bankers; it reconciles and exposes the ledger. Actual payouts are a future responsibility (potentially Treasury or Finance integration).
 - Commission Service does not own product commission rules; rules are defined in Product Catalog (TD-0004) and partner agreements in Institution Service.
 - Commission Service does not process distrato itself; it consumes contract status events.
+- **MVP walking skeleton:** no `CommissionReverted` / distrato handling (deferred per ADR-0030).
+- **MVP walking skeleton:** no platform fee or tax deductions on accrued amounts (gross commission only).
 
 ## Service responsibilities
 
 Owns: commission ledger entries, status, applied rule snapshot, calculation timestamp, contract reference.
 
 Consumes:
-- `ContractSigned` (Kafka): triggers commission accrual.
-- `ContractStatusChanged` with status `CANCELLED` (Kafka): triggers reversal.
+- `ContractSigned` (Kafka): triggers commission accrual (MVP walking skeleton).
+- `ContractStatusChanged` with status `CANCELLED` (Kafka): triggers reversal — **deferred** post-MVP (ADR-0030).
 - `ProductUpdated` (Kafka): may invalidate cached rules but does not retroactively recompute existing entries.
 
 Emits:
@@ -93,7 +96,7 @@ ContractSigned event
 | --- | --- |
 | `AC-TD-0007-01` | A signed contract triggers a commission entry idempotently. |
 | `AC-TD-0007-02` | The applied rule snapshot is persisted alongside the entry. |
-| `AC-TD-0007-03` | Cancelling a contract creates a reversal entry without modifying the original. |
+| `AC-TD-0007-03` | Cancelling a contract creates a reversal entry without modifying the original. *(Deferred post-MVP; not required for Phase 4 walking skeleton.)* |
 | `AC-TD-0007-04` | A banker can list their commission entries by date range and status, with tenant isolation enforced. |
 | `AC-TD-0007-05` | All amounts are decimal with explicit currency; arithmetic precision tests pass. |
 | `AC-TD-0007-06` | `CommissionAccrued`, `CommissionReverted`, and `CommissionStatusChanged` events are observable on Kafka. |
@@ -139,20 +142,25 @@ Future implementation validation:
 5. Reproducibility tests on snapshot recomputation.
 6. Security tests on tenant isolation.
 
+## Resolved decisions (2026-05-26)
+
+| Topic | Decision | ADR |
+| --- | --- | --- |
+| Rule precedence | Banker override → institution agreement → product default | ADR-0030 |
+| Amount basis | Gross commission; no platform fee/deductions in MVP | ADR-0030 |
+| Distrato / reversal | Deferred; `CommissionReverted` not in walking skeleton | ADR-0030 |
+
 ## Open questions
-
-Blocking before implementation:
-
-1. What is the exact rule priority and precedence model (banker override > agreement > default), confirmed by the commercial team?
-2. What deductions or fees apply (platform fee, taxes withheld) and how are they computed?
-3. What is the SaaS plan effect on commission (for example, premium plan may alter commission rate)?
 
 Non-blocking:
 
-1. Currency support beyond BRL.
-2. Bulk commission export format for finance teams.
-3. Commission reconciliation cadence and tooling.
+1. SaaS plan effect on commission rate (e.g. premium plan bonus).
+2. Currency support beyond BRL.
+3. Bulk commission export format for finance teams.
+4. Commission reconciliation cadence and tooling.
+5. Platform fee and tax withholding policy when moving beyond skeleton.
 
 ## Change log
 
 - 2026-05-21: Created TD-0007 covering RF10 Commission Engine.
+- 2026-05-26: Approved after P4-Q6–Q8 resolution (ADR-0030); gross accrual and precedence defined; distrato deferred.

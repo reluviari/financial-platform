@@ -78,16 +78,18 @@ Resolved on 2026-05-22 for walking skeleton / MVP local defaults.
 
 ## Phase 4 — Contract, commission, billing
 
-| ID | Question | Status | Default proposed | Answer | ADR |
-| --- | --- | --- | --- | --- | --- |
-| P4-Q1 | Digital signature provider (Clicksign, ZapSign, DocuSign, other)? | pending | — | — | — |
-| P4-Q2 | Wet signature fallback rules and recording method? | pending | — | — | — |
-| P4-Q3 | Payment gateway for SaaS billing (Stripe, Asaas, Iugu, Pagar.me, other)? | pending | — | — | — |
-| P4-Q4 | Grace period before SaaS default (days)? | pending | — | — | — |
-| P4-Q5 | Currency support — BRL only or multi-currency? | pending | — | — | — |
-| P4-Q6 | Commission rule precedence (banker override > agreement > default), confirmed by commercial team? | pending | — | — | — |
-| P4-Q7 | Platform fee/deduction policy on commissions? | pending | — | — | — |
-| P4-Q8 | Distrato (cancellation after signing) financial impact on commission? | pending | — | — | — |
+Resolved on 2026-05-26 by user selection.
+
+| ID | Question | Status | Answer | ADR |
+| --- | --- | --- | --- | --- |
+| P4-Q1 | Digital signature provider (Clicksign, ZapSign, DocuSign, other)? | resolved | **Mock signature adapter** locally (`signature-adapter-mock` + WireMock); real provider (Clicksign/ZapSign/DocuSign) deferred | ADR-0028 |
+| P4-Q2 | Wet signature fallback rules and recording method? | resolved | **Out of MVP** — digital mock only in walking skeleton | ADR-0028 |
+| P4-Q3 | Payment gateway for SaaS billing (Stripe, Asaas, Iugu, Pagar.me, other)? | resolved | **Mock payment adapter** locally (`payment-adapter-mock`); real gateway deferred | ADR-0029 |
+| P4-Q4 | Grace period before SaaS default (days)? | resolved | **7 days** after invoice due date | ADR-0029 |
+| P4-Q5 | Currency support — BRL only or multi-currency? | resolved | **BRL only** in MVP | ADR-0029 |
+| P4-Q6 | Commission rule precedence (banker override > agreement > default), confirmed by commercial team? | resolved | **Banker override > institution agreement > product default** | ADR-0030 |
+| P4-Q7 | Platform fee/deduction policy on commissions? | resolved | **Gross commission** in MVP skeleton; platform fee/deductions deferred | ADR-0030 |
+| P4-Q8 | Distrato (cancellation after signing) financial impact on commission? | resolved | **Deferred** — `CommissionReverted` and distrato flows not in Phase 4 walking skeleton | logged in TD-0007 |
 
 ---
 
@@ -133,3 +135,4 @@ Resolved on 2026-05-22 for walking skeleton / MVP local defaults.
 
 - 2026-05-21: Created tracker. Phase 0 questions marked as `asked` with proposed defaults; awaiting user answers before scaffolding.
 - 2026-05-21: Phase 1 questions P1-Q1–P1-Q5 resolved by user; ADR-0022–ADR-0025 recorded. Foundation services implementation started.
+- 2026-05-26: Phase 4 questions P4-Q1–P4-Q8 resolved by user; ADR-0028–ADR-0030 recorded. TD-0006, TD-0007, TD-0008 approved for implementation.

@@ -13,14 +13,12 @@ describe('App', () => {
     expect(baseElement).toBeTruthy();
   });
 
-  it('should show the vehicle financing portal title', () => {
+  it('should show the login page title', () => {
     render(
       <BrowserRouter>
         <App />
       </BrowserRouter>,
     );
-    expect(
-      screen.getByRole('heading', { name: /Banker Portal — Veículos \(walking skeleton\)/i }),
-    ).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Entrar na plataforma/i })).toBeTruthy();
   });
 });

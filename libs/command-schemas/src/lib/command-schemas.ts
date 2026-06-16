@@ -41,6 +41,7 @@ export const RabbitQueues = {
   SubmitProposal: 'platform.cmd.submit-proposal',
   SubmitProposalVehicleMockA: 'platform.cmd.submit-proposal.vehicle-mock-a',
   SubmitProposalVehicleMockB: 'platform.cmd.submit-proposal.vehicle-mock-b',
+  RequestSignature: 'platform.cmd.request-signature.mock',
   CrmSync: 'platform.cmd.crm-sync',
   NotificationDispatch: 'platform.cmd.notification-dispatch',
 } as const;
@@ -50,6 +51,7 @@ export const RabbitDLX = {
   RequestBankOfferVehicleMockA: 'platform.dlx.request-bank-offer.vehicle-mock-a',
   RequestBankOfferVehicleMockB: 'platform.dlx.request-bank-offer.vehicle-mock-b',
   SubmitProposal: 'platform.dlx.submit-proposal',
+  RequestSignature: 'platform.dlx.request-signature.mock',
   CrmSync: 'platform.dlx.crm-sync',
   NotificationDispatch: 'platform.dlx.notification-dispatch',
 } as const;
@@ -79,5 +81,18 @@ export const SubmitProposalV1 = commandEnvelope(
   }),
 );
 
+export const RequestSignatureV1 = commandEnvelope(
+  'RequestSignature',
+  z.object({
+    contractId: z.string().uuid(),
+    proposalId: z.string().uuid(),
+    bankerId: z.string().uuid(),
+    customerId: z.string().uuid(),
+    callbackUrl: z.string().url(),
+    idempotencyKey: z.string().uuid(),
+  }),
+);
+
 export type RequestBankOffer = z.infer<typeof RequestBankOfferV1>;
 export type SubmitProposal = z.infer<typeof SubmitProposalV1>;
+export type RequestSignature = z.infer<typeof RequestSignatureV1>;

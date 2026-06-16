@@ -218,6 +218,30 @@ Evidence: P3-Q1 resolved 2026-05-22; `proposal-service` stores references only i
 
 **How to apply:** `docker-compose` runs MinIO; production uses AWS S3 (or equivalent) with the same key layout `proposals/{proposalId}/{documentType}-{fileName}`. Upload via service API in MVP (presigned URLs deferred).
 
+## ADR-0028: Contract signing — mock adapter in MVP; no wet signature
+
+**Why:** TD-0006 requires a signature integration path before production partners are chosen. A local mock adapter unblocks the contract walking skeleton without committing to Clicksign, ZapSign, or DocuSign APIs.
+
+Evidence: P4-Q1 and P4-Q2 resolved 2026-05-26 by user selection.
+
+**How to apply:** Implement `signature-adapter-mock` consuming RabbitMQ `RequestSignature` and simulating provider callbacks via WireMock. Wet signature / manual upload is **out of MVP**. Real provider selection remains a future ADR when commercial agreements exist.
+
+## ADR-0029: SaaS billing — mock payment adapter, BRL, 7-day grace
+
+**Why:** TD-0008 needs a payment path for invoice confirmation and default/reactivation events without binding to Asaas, Iugu, Stripe, or Pagar.me in the walking skeleton.
+
+Evidence: P4-Q3, P4-Q4, P4-Q5 resolved 2026-05-26.
+
+**How to apply:** Implement `payment-adapter-mock` for `RequestPayment` commands. Store amounts as `NUMERIC` in **BRL** only. Monthly billing cycle with **7-day grace period** after due date before emitting `SubscriptionDefaulted`. Multi-currency deferred.
+
+## ADR-0030: Commission calculation — precedence and gross MVP policy
+
+**Why:** TD-0007 needs deterministic rule resolution and a clear financial policy for the first ledger implementation without blocking on commercial fee negotiations.
+
+Evidence: P4-Q6, P4-Q7, P4-Q8 resolved 2026-05-26.
+
+**How to apply:** Resolve commission rules in order: **banker override** (Banker Service) → **institution commercial agreement** (Institution Service) → **product default** (Product Catalog). Accrue **gross** commission on `ContractSigned` with rule snapshot persisted. Platform fee and deductions are deferred. **Distrato / `CommissionReverted`** flows are deferred to a later phase; do not implement reversal in the Phase 4 walking skeleton.
+
 ## Open decisions
 
 The following decisions remain open and must be resolved before or during implementation:

@@ -7,7 +7,11 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { SubmitProposalV1, submitProposalQueueByVaultRef } from '@platform/command-schemas';
-import { KafkaTopics, ProposalSubmittedV1 } from '@platform/event-schemas';
+import {
+  KafkaTopics,
+  ProposalApprovedV1,
+  ProposalSubmittedV1,
+} from '@platform/event-schemas';
 import { RABBITMQ_CLIENT, type RabbitMqClient } from '@platform/messaging';
 import { OutboxService } from '@platform/outbox';
 import { DataSource, Repository } from 'typeorm';
@@ -256,6 +260,44 @@ export class ProposalsService {
         },
         manager,
       );
+      if (next === 'APPROVED') {
+        const snapshot = saved.offerSnapshot as Record<string, unknown>;
+        const monthly = Number(snapshot['monthlyPaymentAmount'] ?? 0);
+        const term = Number(snapshot['termMonths'] ?? 48);
+        const contractedAmount =
+          monthly > 0 && term > 0 ? monthly * term : Number(snapshot['requestedAmount'] ?? 1);
+        const approvedPayload = ProposalApprovedV1.parse({
+          eventId: randomUUID(),
+          eventName: 'ProposalApproved',
+          eventVersion: 'v1',
+          occurredAt: new Date().toISOString(),
+          tenant: saved.tenant,
+          correlationId,
+          payload: {
+            proposalId: saved.id,
+            simulationId: saved.simulationId,
+            offerId: saved.offerId,
+            bankerId: saved.bankerId,
+            customerId: saved.customerId,
+            institutionId: saved.institutionId,
+            productVertical: 'vehicle-financing',
+            contractedAmount: contractedAmount > 0 ? contractedAmount : 1,
+            termMonths: term > 0 ? term : 48,
+          },
+        });
+        await this.outbox.enqueue(
+          {
+            aggregateType: 'Proposal',
+            aggregateId: saved.id,
+            eventName: 'ProposalApproved',
+            topic: KafkaTopics.Proposals,
+            tenant: saved.tenant,
+            correlationId,
+            payload: approvedPayload.payload,
+          },
+          manager,
+        );
+      }
       return saved;
     });
   }

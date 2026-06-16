@@ -2,7 +2,7 @@
 spec_id: TD-0006
 title: Contract Service
 type: technical-design
-status: draft
+status: approved
 created: 2026-05-21
 phase: 4
 rf_refs:
@@ -15,6 +15,7 @@ decision_refs:
   - ADR-0009
   - ADR-0012
   - ADR-0014
+  - ADR-0028
 related_files:
   - docs/claude/specs/TD-0005-proposal-service.md
   - docs/claude/specs/TD-0007-commission-engine.md
@@ -107,7 +108,7 @@ ACTIVE → CLOSED  (after natural completion or distrato)
 | Area | Impact |
 | --- | --- |
 | `apps/contract-service/` | New NestJS service |
-| `apps/signature-adapter-<provider>/` | New adapter for digital signature provider |
+| `apps/signature-adapter-mock/` | Mock digital signature adapter (MVP; ADR-0028) |
 | `libs/event-schemas/` | New contract event types |
 | `libs/command-schemas/` | New `RequestSignature` command |
 | Commission Service | Consumer of `ContractCreated` and `ContractSigned` |
@@ -136,20 +137,25 @@ Future implementation validation:
 4. Contract tests on signature provider payloads.
 5. Security tests on tenant isolation and PII masking.
 
+## Resolved decisions (2026-05-26)
+
+| Topic | Decision | ADR |
+| --- | --- | --- |
+| Signature provider | `signature-adapter-mock` + WireMock for local walking skeleton | ADR-0028 |
+| Wet signature | Out of MVP | ADR-0028 |
+| Real provider (Clicksign/ZapSign/DocuSign) | Deferred to post-skeleton ADR | ADR-0028 |
+
 ## Open questions
-
-Blocking before implementation:
-
-1. Which digital signature provider for MVP (DocuSign, Clicksign, ZapSign, or other)?
-2. Are wet signatures allowed as a fallback, and how are they recorded?
-3. What is the legal contract template per product vertical and who owns updates to the template?
 
 Non-blocking:
 
-1. Contract amendment workflow (post-signing modifications).
-2. Multi-party signing order rules.
-3. Long-term archival policy for signed contracts.
+1. Legal contract template per product vertical and ownership of template updates.
+2. Contract amendment workflow (post-signing modifications).
+3. Multi-party signing order rules.
+4. Long-term archival policy for signed contracts.
+5. Production digital signature provider selection.
 
 ## Change log
 
 - 2026-05-21: Created TD-0006 covering RF09 Contract Service.
+- 2026-05-26: Approved after P4-Q1/Q2 resolution (ADR-0028); mock signature adapter in scope; wet signature out of MVP.

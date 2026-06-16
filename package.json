@@ -18,6 +18,7 @@
     "seed:portal": "npm run seed:phase1",
     "compose:up": "bash scripts/compose-up.sh",
     "compose:build": "bash scripts/compose-build.sh",
+    "smoke:contract": "bash scripts/smoke-contract-flow.sh",
     "dev:portal": "nx serve banker-portal"
   },
   "workspaces": [
@@ -46,6 +47,7 @@
     "@swc/cli": "~0.8.0",
     "@swc/core": "~1.15.5",
     "@swc/helpers": "~0.5.18",
+    "@tailwindcss/vite": "^4.3.0",
     "@testing-library/dom": "10.4.0",
     "@testing-library/react": "16.3.0",
     "@types/amqplib": "^0.10.8",
@@ -75,6 +77,7 @@
     "jsdom": "~22.1.0",
     "nx": "22.7.2",
     "prettier": "^3.8.3",
+    "tailwindcss": "^4.3.0",
     "ts-jest": "^29.4.0",
     "ts-node": "10.9.1",
     "tslib": "^2.3.0",

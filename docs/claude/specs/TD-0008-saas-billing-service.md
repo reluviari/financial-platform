@@ -2,7 +2,7 @@
 spec_id: TD-0008
 title: SaaS Billing and Subscription Service
 type: technical-design
-status: draft
+status: approved
 created: 2026-05-21
 phase: 4
 rf_refs:
@@ -15,6 +15,7 @@ decision_refs:
   - ADR-0009
   - ADR-0012
   - ADR-0014
+  - ADR-0029
 related_files:
   - docs/claude/specs/TD-0004-foundation-services.md
   - docs/inicial/04-requisitos-funcionais.md
@@ -104,7 +105,7 @@ Emits:
 | Area | Impact |
 | --- | --- |
 | `apps/billing-service/` | New NestJS service |
-| `apps/payment-adapter-<provider>/` | New adapter for payment gateway |
+| `apps/payment-adapter-mock/` | Mock payment gateway adapter (MVP; ADR-0029) |
 | `libs/event-schemas/` | New billing event types |
 | `libs/command-schemas/` | New `RequestPayment` command |
 | Banker Service | Consumer of `SubscriptionDefaulted` and `SubscriptionReactivated` |
@@ -132,21 +133,26 @@ Future implementation validation:
 4. Default and reactivation tests with Banker Service consumer.
 5. Security tests on tenant isolation, PII masking, and PCI scope minimization.
 
+## Resolved decisions (2026-05-26)
+
+| Topic | Decision | ADR |
+| --- | --- | --- |
+| Payment gateway | `payment-adapter-mock` for local walking skeleton | ADR-0029 |
+| Currency | BRL only in MVP | ADR-0029 |
+| Billing cadence | Monthly invoices | ADR-0029 |
+| Grace period | 7 days after due date before `SubscriptionDefaulted` | ADR-0029 |
+| Plans | Align with ADR-0023 tiers: free, basic, premium (Banker Service) | ADR-0023, ADR-0029 |
+
 ## Open questions
-
-Blocking before implementation:
-
-1. Which payment gateway for MVP (Stripe, Asaas, Iugu, or other)?
-2. What plans exist (free, basic, premium) and what features/limits each includes?
-3. What is the grace period before default (for example, 7 days)?
-4. Is BRL the only supported currency for MVP?
 
 Non-blocking:
 
 1. Discount and coupon support.
 2. Annual prepay options.
 3. Pro-rated upgrades and downgrades mid-cycle.
+4. Production payment gateway selection (Asaas, Iugu, Stripe, Pagar.me).
 
 ## Change log
 
 - 2026-05-21: Created TD-0008 covering RF11 SaaS Billing and Subscription Service.
+- 2026-05-26: Approved after P4-Q3–Q5 resolution (ADR-0029); mock payment adapter, BRL, 7-day grace.

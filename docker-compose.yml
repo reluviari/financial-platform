@@ -161,6 +161,19 @@ services:
     networks:
       - platform
 
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    ports:
+      - "${KAFKA_UI_PORT:-8088}:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: platform-local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+    depends_on:
+      kafka:
+        condition: service_healthy
+    networks:
+      - platform
+
   rabbitmq:
     image: rabbitmq:3.13-management-alpine
     environment:
@@ -196,6 +209,21 @@ services:
       timeout: 5s
       retries: 10
       start_period: 10s
+
+  wiremock-signature:
+    image: wiremock/wiremock:3.9.1
+    ports:
+      - "9103:8080"
+    volumes:
+      - ./docker/wiremock/signature/mappings:/home/wiremock/mappings:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://localhost:8080/healthz | grep -q ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - platform
 
   wiremock-vehicle-b:
     image: wiremock/wiremock:3.9.1
@@ -233,6 +261,13 @@ services:
       CREDIT_SIMULATION_SERVICE_URL: http://credit-simulation-service:3005
       OFFER_RANKING_SERVICE_URL: http://offer-ranking-service:3007
       PROPOSAL_SERVICE_URL: http://proposal-service:3012
+      CONTRACT_SERVICE_URL: http://contract-service:3013
+      SIGNATURE_ADAPTER_MOCK_URL: http://signature-adapter-mock:3014
+      OFFER_ORCHESTRATOR_SERVICE_URL: http://offer-orchestrator-service:3006
+      BANK_ADAPTER_VEHICLE_MOCK_A_URL: http://bank-adapter-vehicle-mock-a:3010
+      BANK_ADAPTER_VEHICLE_MOCK_B_URL: http://bank-adapter-vehicle-mock-b:3011
+      RABBITMQ_MANAGEMENT_PUBLIC_URL: http://localhost:15672
+      KAFKA_UI_PUBLIC_URL: http://localhost:${KAFKA_UI_PORT:-8088}
       IDENTITY_SERVICE_URL: http://identity-service:3001
       JWT_SECRET: ${JWT_SECRET:-change-me-local-only}
       JWT_ISSUER: ${JWT_ISSUER:-local-identity-service}
@@ -494,6 +529,45 @@ services:
         condition: service_started
     ports:
       - "${PROPOSAL_SERVICE_PORT:-3012}:3012"
+
+  contract-service:
+    <<: *service-defaults
+    build:
+      <<: *nest-build
+      args:
+        NODE_VERSION: "20"
+        APP_NAME: contract-service
+        APP_PORT: "3013"
+    environment:
+      SERVICE_NAME: contract-service
+      PORT: 3013
+      POSTGRES_DB_CONTRACT: ${POSTGRES_DB_CONTRACT:-platform_contract}
+      KAFKA_BROKERS: kafka:9092
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-platform}:${RABBITMQ_PASSWORD:-platform}@rabbitmq:5672
+      CONTRACT_SERVICE_PUBLIC_URL: http://contract-service:3013
+    ports:
+      - "${CONTRACT_SERVICE_PORT:-3013}:3013"
+
+  signature-adapter-mock:
+    <<: *service-defaults
+    build:
+      <<: *nest-build
+      args:
+        NODE_VERSION: "20"
+        APP_NAME: signature-adapter-mock
+        APP_PORT: "3014"
+    environment:
+      SERVICE_NAME: signature-adapter-mock
+      PORT: 3014
+      UPSTREAM_URL: ${WIREMOCK_SIGNATURE_URL:-http://wiremock-signature:8080}
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-platform}:${RABBITMQ_PASSWORD:-platform}@rabbitmq:5672
+    depends_on:
+      wiremock-signature:
+        condition: service_healthy
+      contract-service:
+        condition: service_started
+    ports:
+      - "${SIGNATURE_ADAPTER_MOCK_PORT:-3014}:3014"
 
   # ---------- Frontend ----------
 

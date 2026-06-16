@@ -76,9 +76,11 @@ Goal: close the financial cycle.
 
 | Item | Spec | RF | Status |
 | --- | --- | --- | --- |
-| Contract Service | TD-0006 | RF09 | Specified |
-| Commission Engine | TD-0007 | RF10 | Specified |
-| SaaS Billing and Subscription Service | TD-0008 | RF11 | Specified |
+| Contract Service | TD-0006 | RF09 | **In progress** — `contract-service` + `signature-adapter-mock` scaffold (Kafka `ProposalApproved`, RabbitMQ `RequestSignature`, WireMock signature; ADR-0028) |
+| Commission Engine | TD-0007 | RF10 | **Approved** — ready for implementation (gross accrual; distrato deferred; ADR-0030) |
+| SaaS Billing and Subscription Service | TD-0008 | RF11 | **Approved** — ready for implementation (`payment-adapter-mock`, BRL, 7-day grace; ADR-0029) |
+
+Phase 4 decisions resolved 2026-05-26 (P4-Q1–P8 → ADR-0028–0030). **Recommended implementation order:** TD-0006 → TD-0007 → TD-0008.
 
 ## Phase 5 — CRM, notifications, BI
 
@@ -139,3 +141,6 @@ These items are intentionally not yet specified. They require their own approved
 - 2026-05-21: Created roadmap mapping all six phases to specs TD-0001 through TD-0012 and the walking skeleton TD-0003.
 - 2026-05-21: Phase 0 scaffold delivered (Nx workspace + 10 NestJS apps + React portal + 7 libs + Docker Compose + CI/CD assets). Status moved from `Specified` to `In Progress`. Open decisions resolved via defaults documented in `PENDING_DECISIONS.md`.
 - 2026-05-22: Aligned roadmap with implementation: `institution-service` in Phase 1; Phase 2/3 simulation/ranking services marked In Progress; local workflow `compose:build` + `compose:up` + `seed:portal`.
+- 2026-05-26: Phase 4 specs TD-0006, TD-0007, TD-0008 approved after P4 decisions (ADR-0028–0030).
+- 2026-05-26: TD-0006 walking-skeleton implementation started (`contract-service`, `signature-adapter-mock`, portal contract poll).
+- 2026-05-26: TD-0013 banker portal product UI — responsive shell, journey wizard, `/arquitetura` demo panel, Kafka UI in compose.
